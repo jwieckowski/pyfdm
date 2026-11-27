@@ -4,32 +4,75 @@ import numpy as np
 import pyfdm.utils.normalizations as norms
 
 
+FU_2021_EXTENDED = np.array([
+    [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]],
+    [[0.3, 0.54, 1], [0.3, 0.58, 0.9], [0.4, 0.63, 0.9],
+     [0.3, 0.49, 0.8], [0.4, 0.67, 1]],
+    [[0.3, 0.56, 0.9], [0.3, 0.49, 0.8], [0.4, 0.63, 0.8],
+     [0.4, 0.59, 0.9], [0.4, 0.59, 0.9]],
+    [[0.3, 0.52, 0.8], [0.5, 0.7, 1], [0.3, 0.54, 0.9],
+     [0.3, 0.54, 0.9], [0.4, 0.59, 0.9]],
+    [[0.4, 0.59, 0.9], [0.4, 0.64, 1], [0.3, 0.73, 1],
+     [0.4, 0.63, 0.9], [0.3, 0.58, 1]],
+    [[0.5, 0.77, 1], [0.4, 0.63, 0.9], [0.3, 0.6, 0.9],
+     [0.4, 0.64, 1], [0.4, 0.63, 1]],
+])
+
+
 def test_sum_normalization():
     """
         Test verifying correctness of the sum normalization formula.
         Reference value: Fu, Y. K., Wu, C. J., & Liao, C. N. (2021). Selection of in-flight duty-free product suppliers using a combination fuzzy AHP, fuzzy ARAS, and MSGP methods. Mathematical Problems in Engineering, 2021.
-    """
-    matrix = np.array([
-        [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]],
-        [[0.3, 0.54, 1], [0.3, 0.58, 0.9], [0.4, 0.63, 0.9],
-         [0.3, 0.49, 0.8], [0.4, 0.67, 1]],
-        [[0.3, 0.56, 0.9], [0.3, 0.49, 0.8], [0.4, 0.63, 0.8],
-         [0.4, 0.59, 0.98], [0.4, 0.59, 0.9]],
-        [[0.3, 0.52, 0.8], [0.5, 0.7, 1], [0.3, 0.54, 0.9],
-         [0.3, 0.34, 0.9], [0.4, 0.59, 0.9]],
-        [[0.4, 0.59, 0.9], [0.4, 0.64, 1], [0.3, 0.73, 1],
-         [0.4, 0.63, 0.9], [0.3, 0.58, 1]],
-        [[0.5, 0.77, 1], [0.4, 0.63, 0.9], [0.3, 0.6, 0.9],
-         [0.4, 0.64, 1], [0.4, 0.63, 1]],
-    ])
 
+        Extended matrix from Table 8 (optimal row S0 = 1) and the normalized matrix from Table 9 (two decimals).
+        Table 8 prints S2/c4 as (0.4, 0.59, 0.98) and S3/c4 as (0.3, 0.34, 0.9), but the column totals of the same
+        table, (2.8, 3.89, 5.5), and Table 9 match (0.4, 0.59, 0.9) and (0.3, 0.54, 0.9), so these values are used.
+        Before this fix the sums were taken in reversed criterion order (c1 was divided by the totals of c5).
+    """
     types = np.array([1, 1, 1, 1, 1])
 
-    calculated_value = norms.sum_normalization(matrix, types)
-    reference_value = np.array([0.05, 0.14, 0.31])
+    np.testing.assert_allclose(
+        FU_2021_EXTENDED.sum(axis=0),
+        [[2.8, 3.98, 5.6], [2.9, 4.04, 5.6], [2.7, 4.13, 5.5],
+         [2.8, 3.89, 5.5], [2.9, 4.06, 5.8]], atol=0.011)
 
-    assert (np.round(calculated_value[2, 0].astype(float), 2)
-            == reference_value).all()
+    # Table 9: rows are criteria, columns are S0..S5
+    table_9 = np.array([
+        [(0.18, 0.25, 0.36), (0.05, 0.14, 0.36), (0.05, 0.14, 0.32), (0.05, 0.13, 0.29), (0.07, 0.15, 0.32), (0.09, 0.19, 0.36)],
+        [(0.18, 0.25, 0.34), (0.05, 0.14, 0.31), (0.05, 0.12, 0.28), (0.09, 0.17, 0.34), (0.07, 0.16, 0.34), (0.07, 0.16, 0.31)],
+        [(0.18, 0.24, 0.37), (0.07, 0.15, 0.33), (0.07, 0.15, 0.30), (0.05, 0.13, 0.33), (0.05, 0.18, 0.37), (0.05, 0.14, 0.33)],
+        [(0.18, 0.26, 0.36), (0.05, 0.13, 0.29), (0.07, 0.15, 0.32), (0.05, 0.14, 0.32), (0.07, 0.16, 0.32), (0.07, 0.16, 0.36)],
+        [(0.17, 0.25, 0.34), (0.07, 0.17, 0.34), (0.07, 0.15, 0.31), (0.07, 0.14, 0.31), (0.05, 0.14, 0.34), (0.07, 0.16, 0.34)],
+    ]).transpose(1, 0, 2)
+
+    # S3/c5 (0.1453) and S5/c3 (0.1453) are printed as 0.14, hence the tolerance slightly above 0.005
+    calculated_value = norms.sum_normalization(FU_2021_EXTENDED, types)
+    np.testing.assert_allclose(calculated_value, table_9, atol=0.006)
+
+
+def test_sum_normalization_tfn_order():
+    """
+        Each normalized value must stay a TFN (l <= m <= u) and every criterion must be divided by its own column
+        sums: x / sum(x) = (l / sum(u), m / sum(m), u / sum(l)), and 1/x = (1/u, 1/m, 1/l) for cost criteria.
+    """
+    matrix = np.array([
+        [[1, 2, 3], [10, 20, 30]],
+        [[2, 3, 4], [20, 30, 40]],
+    ], dtype=float)
+
+    for types in (np.array([1, 1]), np.array([-1, -1]), np.array([1, -1])):
+        nmatrix = norms.sum_normalization(matrix, types)
+        assert (np.diff(nmatrix, axis=2) >= 0).all()
+
+    benefit = norms.sum_normalization(matrix, np.array([1, 1]))
+    np.testing.assert_allclose(benefit[0, 0], [1 / 7, 2 / 5, 3 / 3])
+    np.testing.assert_allclose(benefit[0, 1], [10 / 70, 20 / 50, 30 / 30])
+
+    cost = norms.sum_normalization(matrix, np.array([-1, -1]))
+    recip_sum = np.array([1 / 3 + 1 / 4, 1 / 2 + 1 / 3, 1 + 1 / 2])
+    np.testing.assert_allclose(
+        cost[0, 0], [(1 / 3) / recip_sum[2], (1 / 2) / recip_sum[1], 1 / recip_sum[0]])
+    np.testing.assert_allclose(cost[0, 1], cost[0, 0])
 
 
 def test_max_normalization():

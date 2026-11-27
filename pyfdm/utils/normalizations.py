@@ -59,12 +59,16 @@ def sum_normalization(
         nmatrix = np.zeros(matrix.shape)
 
         if 1 in types:
-            nmatrix[:, types == 1] = matrix[:, types == 1] / \
-                np.flip(np.sum(matrix[:, types == 1], axis=0))
+            # x / sum(x) for TFNs: (l / sum(u), m / sum(m), u / sum(l))
+            benefit = matrix[:, types == 1]
+            nmatrix[:, types == 1] = benefit / \
+                np.sum(benefit, axis=0)[..., ::-1]
 
         if -1 in types:
-            nmatrix[:, types == -1] = (1/matrix[:, types == -1]) / \
-                np.flip(np.sum(1/matrix[:, types == -1], axis=0))
+            # 1/x for TFNs is (1/u, 1/m, 1/l), then normalized as above
+            recip = (1 / matrix[:, types == -1])[..., ::-1]
+            nmatrix[:, types == -1] = recip / \
+                np.sum(recip, axis=0)[..., ::-1]
 
         return nmatrix.astype(float)
 
