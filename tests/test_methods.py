@@ -1137,6 +1137,11 @@ def test_fRAFSI():
     """
         Test verifying correctness of the fuzzy RAFSI method combined with Triangular Fuzzy Number
         Reference value: Božanić, D., Milić, A., Tešić, D., Salabun, W., & Pamučar, D. (2021). D numbers–FUCOM–fuzzy RAFSI model for selecting the group of construction machines for enabling mobility. Facta Universitatis, Series: Mechanical Engineering, 19(3), 447-471.
+
+        Quantified matrix Xk, ideal and anti-ideal values from Step 2 and weights from Table 1; C4 is a cost
+        criterion. The standardized matrix T, the normalized matrix N (two decimals) and Table 3 are compared.
+        T prints A8/C3 as (2.5, 3, 5.4); (65, 75, 80) gives (2.5, 3.5, 4), which N uses (0.36, 0.5, 0.57).
+        The paper rounds its intermediate values (it prints H = 1.71 for 1.714); the defuzzified Q agrees to 0.001.
     """
 
     decision_matrix = np.array([
@@ -1212,11 +1217,38 @@ def test_fRAFSI():
 
     f_rafsi = fRAFSI()
     calculated_result = f_rafsi(decision_matrix, weights, criteria_types, ideal=ideal, anti_ideal=anti_ideal)
-    rank = f_rafsi.rank()
-    reference_result = np.array([0.387, 0.463, 0.501, 0.435, 0.432, 0.406, 0.443, 0.448])
-    
-    assert (np.round(calculated_result.astype(float), 3) == reference_result).all() or np.sum(np.abs(np.round(calculated_result.astype(float), 3) - reference_result)) < 0.05 
-    assert (rank == [8, 2, 1, 5, 6, 7, 4, 3]).all()
+    steps = f_rafsi.intermediate_results
+
+    standardized = np.array([
+        [(3.2, 3.5, 3.9), (1, 1, 2), (2, 3, 3.5), (5.17, 6, 6), (5.17, 6, 6), (1.36, 1.36, 1.36)],
+        [(1.7, 2, 2.2), (5.5, 6, 6), (3.5, 4, 4.5), (3.08, 4.33, 5.58), (1, 1, 1.83), (5.64, 5.64, 5.64)],
+        [(3.8, 4, 4.4), (3.5, 4, 4.5), (3.2, 3.5, 4), (1.42, 2.67, 3.92), (1, 1, 1.83), (5.64, 5.64, 5.64)],
+        [(2, 2.5, 2.8), (4, 5, 6), (3.5, 3.8, 4), (3.08, 4.33, 5.58), (1.42, 2.67, 3.92), (1.36, 1.36, 1.36)],
+        [(3.2, 3.5, 3.9), (1.5, 2, 2.5), (2, 3, 3.5), (5.17, 6, 6), (3.08, 4.33, 5.58), (6, 6, 6)],
+        [(3.2, 3.5, 3.9), (1.5, 2, 2.5), (2, 2.5, 3), (5.17, 6, 6), (5.17, 6, 6), (1.71, 1.71, 1.71)],
+        [(1.7, 2, 2.2), (4, 5, 6), (3.5, 4, 4.5), (3.08, 4.33, 5.58), (3.08, 4.33, 5.58), (1, 1, 1)],
+        [(3.8, 4, 4.4), (2, 3, 4), (2.5, 3.5, 4), (1.42, 2.67, 3.92), (1.42, 2.67, 3.92), (1, 1, 1)],
+    ])
+    normalized = np.array([
+        [(0.46, 0.5, 0.56), (0.14, 0.14, 0.29), (0.29, 0.43, 0.5), (0.14, 0.14, 0.17), (0.74, 0.86, 0.86), (0.19, 0.19, 0.19)],
+        [(0.24, 0.29, 0.31), (0.79, 0.86, 0.86), (0.5, 0.57, 0.64), (0.15, 0.2, 0.28), (0.14, 0.14, 0.26), (0.81, 0.81, 0.81)],
+        [(0.54, 0.57, 0.63), (0.5, 0.57, 0.64), (0.46, 0.5, 0.57), (0.22, 0.32, 0.61), (0.14, 0.14, 0.26), (0.81, 0.81, 0.81)],
+        [(0.29, 0.36, 0.4), (0.57, 0.71, 0.86), (0.5, 0.54, 0.57), (0.15, 0.2, 0.28), (0.2, 0.38, 0.56), (0.19, 0.19, 0.19)],
+        [(0.46, 0.5, 0.56), (0.21, 0.29, 0.36), (0.29, 0.43, 0.5), (0.14, 0.14, 0.17), (0.44, 0.62, 0.8), (0.86, 0.86, 0.86)],
+        [(0.46, 0.5, 0.56), (0.21, 0.29, 0.36), (0.29, 0.36, 0.43), (0.14, 0.14, 0.17), (0.74, 0.86, 0.86), (0.24, 0.24, 0.24)],
+        [(0.24, 0.29, 0.31), (0.57, 0.71, 0.86), (0.5, 0.57, 0.64), (0.15, 0.2, 0.28), (0.44, 0.62, 0.8), (0.14, 0.14, 0.14)],
+        [(0.54, 0.57, 0.63), (0.29, 0.43, 0.57), (0.36, 0.5, 0.57), (0.22, 0.32, 0.61), (0.2, 0.38, 0.56), (0.14, 0.14, 0.14)],
+    ])
+    np.testing.assert_allclose(steps['Standardized matrix (phi)']['data'], standardized, atol=0.0051)
+    np.testing.assert_allclose(steps['Normalized matrix (gamma)']['data'], normalized, atol=0.0051)
+
+    # Table 3
+    np.testing.assert_allclose(steps['Fuzzy criteria function (Q)']['data'], [
+        (0.335, 0.385, 0.448), (0.418, 0.464, 0.509), (0.449, 0.493, 0.589), (0.350, 0.436, 0.516),
+        (0.361, 0.433, 0.502), (0.354, 0.408, 0.455), (0.361, 0.443, 0.526), (0.347, 0.445, 0.563)], atol=0.0015)
+    reference_result = np.array([0.3871, 0.4637, 0.5018, 0.4351, 0.4326, 0.4068, 0.4435, 0.4484])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.001)
+    assert (f_rafsi.rank() == [8, 2, 1, 5, 6, 7, 4, 3]).all()
 
 def test_fRIM():
     """
