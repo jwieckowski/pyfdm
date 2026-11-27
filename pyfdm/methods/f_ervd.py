@@ -334,26 +334,19 @@ class fERVD(BaseFuzzyMethod):
 
                     dist = self.distance(val, r)
 
-                    value = np.zeros(3)
-                    loss = False
+                    # Eqs. (15)-(16) of Shojaeimehr & Rahmani (2022): the modal values decide
+                    # whether the whole TFN is a gain or a loss, so a TFN that straddles
+                    # the reference point still gives a valid TFN.
+                    if types[j] == 1:
+                        gain = val[1] > r[1]
+                    else:
+                        gain = val[1] < r[1]
 
-                    if types[j] == 1:     
-                        for k in range(3):
-                            if val[k] >= r[k]:
-                                value[k] = w[k] * (dist ** _alpha)
-                            else:
-                                value[k] = -_lambda * w[k] * (dist ** _alpha)
-                                loss = True
-                    else:                 
-                        for k in range(3):
-                            if val[k] <= r[k]:
-                                value[k] = w[k] * (dist ** _alpha)
-                            else:
-                                value[k] = -_lambda * w[k] * (dist ** _alpha)
-                                loss = True
-
-                    if loss:
-                        value = value[::-1]
+                    if gain:
+                        value = w * (dist ** _alpha)
+                    else:
+                        # -lambda * w reverses the order of the TFN components
+                        value = (-_lambda * w * (dist ** _alpha))[::-1]
 
                     vnmatrix[i, j] = value
         except Exception as e:
