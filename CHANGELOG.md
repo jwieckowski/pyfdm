@@ -30,7 +30,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `fEDAS`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
+- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `fEDAS`, `fMABAC`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
 
 ### Added
 

@@ -669,6 +669,14 @@ def test_fMABAC():
     """
         Test verifying correctness of the fuzzy MABAC method combined with Triangular Fuzzy Number
         Reference value: Bozanic, D., Tešić, D., & Milićević, J. (2018). A hybrid fuzzy AHP-MABAC model: Application in the Serbian Army–The selection of the location for deep wading as a technique of crossing the river by tanks. Decision Making: Applications in Management and Engineering, 1(1), 143-164.
+
+        Quantified decision matrix from Section 5, FAHP weights from Table 7. The paper prints the columns C1, C2,
+        C6 and C7 of the matrices N, V and Q and the border area G (two decimals); they are compared here, Q in
+        absolute value because its minus signs are lost in the text layer of the PDF. The defuzzified criteria
+        functions are compared with Table 9 (expression (2)).
+        Table 8 cannot be reproduced: the computed fuzzy S are about 0.065 wider on both sides for every
+        alternative, which points to the unprinted columns C3-C5, and the means of Table 8 differ from Table 9 by
+        up to 0.004 (A1, A4, A5), while the means computed here agree with Table 9 to 0.001.
     """
 
     matrix = np.array([
@@ -692,9 +700,47 @@ def test_fMABAC():
     f_mabac = fMABAC()
 
     calculated_result = f_mabac(matrix, weights, types)
-    reference_result = np.array([-0.071, 0.032, 0.113, 0.053, -0.014, 0.029])
+    steps = f_mabac.intermediate_results
+    printed = [0, 1, 5, 6]
 
-    assert (np.round(calculated_result, 3) == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
+    normalized = np.array([
+        [(0.68, 0.77, 0.85), (0.33, 0.67, 1), (0.13, 0.38, 0.63), (0, 0, 0.25)],
+        [(0.35, 0.46, 0.55), (0.67, 1, 1), (0.38, 0.63, 0.88), (0.5, 0.75, 1)],
+        [(0.85, 0.92, 1), (0.67, 1, 1), (0, 0.25, 0.5), (0.25, 0.5, 0.75)],
+        [(0.62, 0.69, 0.77), (0, 0.33, 0.67), (0.13, 0.38, 0.63), (0, 0, 0.25)],
+        [(0, 0.15, 0.26), (0.33, 0.67, 1), (0.5, 0.75, 1), (0.5, 0.75, 1)],
+        [(0.68, 0.8, 0.86), (0, 0.33, 0.67), (0.13, 0.38, 0.63), (0.25, 0.5, 0.75)],
+    ])
+    weighted = np.array([
+        [(0.41, 0.43, 0.45), (0.21, 0.27, 0.32), (0.08, 0.10, 0.12), (0.12, 0.12, 0.15)],
+        [(0.33, 0.36, 0.38), (0.27, 0.32, 0.32), (0.10, 0.12, 0.13), (0.18, 0.22, 0.25)],
+        [(0.45, 0.47, 0.49), (0.27, 0.32, 0.32), (0.07, 0.09, 0.11), (0.15, 0.18, 0.22)],
+        [(0.39, 0.41, 0.43), (0.16, 0.21, 0.27), (0.08, 0.10, 0.12), (0.12, 0.12, 0.15)],
+        [(0.24, 0.28, 0.31), (0.21, 0.27, 0.32), (0.11, 0.12, 0.14), (0.18, 0.22, 0.25)],
+        [(0.41, 0.44, 0.45), (0.16, 0.21, 0.27), (0.08, 0.10, 0.12), (0.15, 0.18, 0.22)],
+    ])
+    border = np.array([(0.36, 0.39, 0.41), (0.21, 0.26, 0.30), (0.08, 0.10, 0.12), (0.15, 0.17, 0.20)])
+    # columns C1, C2 and C7
+    distance = np.array([
+        [(0, 0.04, 0.08), (0.09, 0, 0.11), (0.08, 0.05, 0)],
+        [(0.08, 0.04, 0.01), (0.03, 0.06, 0.11), (0.02, 0.05, 0.09)],
+        [(0.04, 0.08, 0.12), (0.03, 0.06, 0.11), (0.05, 0.01, 0.06)],
+        [(0.02, 0.02, 0.07), (0.14, 0.05, 0.06), (0.08, 0.05, 0)],
+        [(0.17, 0.11, 0.06), (0.09, 0, 0.11), (0.02, 0.05, 0.09)],
+        [(0, 0.05, 0.09), (0.14, 0.05, 0.06), (0.05, 0.01, 0.06)],
+    ])
+
+    np.testing.assert_allclose(
+        np.asarray(steps['Normalized matrix']['data'])[:, printed], normalized, atol=0.0051)
+    np.testing.assert_allclose(
+        np.asarray(steps['Weighted normalized matrix']['data'])[:, printed], weighted, atol=0.0051)
+    np.testing.assert_allclose(
+        np.asarray(steps['Border Approximation Area (G)']['data'])[printed], border, atol=0.0051)
+    np.testing.assert_allclose(
+        np.abs(np.asarray(steps['Distance matrix (Q)']['data'])[:, [0, 1, 6]]), distance, atol=0.0051)
+
+    reference_result = np.array([-0.071, 0.032, 0.113, 0.053, -0.014, 0.029])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.001)
     assert (f_mabac.rank() == [6, 3, 1, 2, 5, 4]).all()
 
 def test_fMAIRCA():
