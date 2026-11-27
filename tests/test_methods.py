@@ -1,7 +1,9 @@
 # Copyright (c) 2022 - 2026 Jakub Więckowski
 
 import numpy as np
+import pytest
 from pyfdm.methods import *
+from pyfdm.utils import minmax_normalization
 
 
 def test_fARAS():
@@ -296,7 +298,28 @@ def test_fMAIRCA():
     reference_result = np.array([0.0986, 0.1103, 0.1121, 0.1104, 0.0963, 0.0986, 0.1147, 0.1291])
     
     assert (np.round(calculated_result, 4) == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
-    assert (f_mairca.rank() == [7, 4, 3, 5, 8, 6, 2, 1]).all()
+    # Lower total gap is better, so A5 with the smallest gap is ranked first
+    assert (f_mairca.rank() == [2, 5, 6, 4, 1, 3, 7, 8]).all()
+
+def test_fMAIRCA_rejects_cost_criteria_with_type_agnostic_normalization():
+    """
+        Vector normalization treats every criterion as a benefit criterion, so fMAIRCA has to reject cost criteria
+        instead of silently ignoring them.
+    """
+
+    matrix = np.array([
+        [[3, 4, 5], [4, 5, 6], [8, 9, 9]],
+        [[6, 7, 8], [4, 5, 6], [2, 3, 4]],
+        [[3, 4, 5], [5, 6, 7], [6, 7, 8]],
+    ])
+    weights = np.array([0.3, 0.3, 0.4])
+    types = np.array([1, -1, 1])
+
+    with pytest.raises(ValueError, match="ignores the criteria types"):
+        fMAIRCA()(matrix, weights, types)
+
+    preferences = fMAIRCA(normalization=minmax_normalization)(matrix, weights, types)
+    assert preferences.shape == (3,)
 
 def test_fMARCOS():
     """
