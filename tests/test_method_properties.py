@@ -36,12 +36,7 @@ CONFIGURED = {
     "fWPM": lambda: methods.fWPM(normalization=minmax_normalization),
 }
 
-# fAROMAN reproduces Čubranić-Dobrodolac et al. (2023), where a min-max
-# normalization that reverses cost criteria is averaged with a vector
-# normalization that does not, so the published method violates dominance.
-VIOLATES_DOMINANCE = {
-    "fAROMAN": "the published fuzzy AROMAN averages a type-aware and a type-agnostic normalization",
-}
+VIOLATES_DOMINANCE = {}
 
 # fCOCOSO divides by the smallest weighted sum, which is zero when one
 # alternative is the worst one on every criterion.
