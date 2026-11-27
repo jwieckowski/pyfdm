@@ -59,7 +59,7 @@ def s_norm_tfn_plot(data, title=None, ax=None):
     ax.grid(True, linestyle='--', alpha=0.7)
     ax.axhline(0, color='black', linewidth=1)
 
-    ax.set_ylabel('Membership Value $\mu$(x)')
+    ax.set_ylabel(r'Membership Value $\mu$(x)')
     title = title if title is not None else 'S-norm Operation' 
     ax.set_title(title)
     ax.legend()
