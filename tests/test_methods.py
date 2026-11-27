@@ -887,3 +887,23 @@ def test_fWSM():
     reference_result = np.array([2, 3, 1])
 
     assert (f_wsm.rank() == reference_result).all()
+
+@pytest.mark.parametrize("method", [fWSM, fWPM])
+def test_weighted_models_reject_cost_criteria_without_normalization(method):
+    """
+        Without normalization fWSM and fWPM aggregate raw values, so a cost criterion would be treated as a benefit
+        criterion. Cost criteria have to be rejected unless a normalization that uses the types is given.
+    """
+
+    matrix = np.array([
+        [[3, 4, 5], [5, 6, 7]],
+        [[6, 7, 8], [1, 2, 3]],
+    ])
+    weights = np.array([0.5, 0.5])
+    types = np.array([1, -1])
+
+    with pytest.raises(ValueError, match="treats every criterion as a benefit criterion"):
+        method()(matrix, weights, types)
+
+    preferences = method(normalization=minmax_normalization)(matrix, weights, types)
+    assert preferences.shape == (2,)

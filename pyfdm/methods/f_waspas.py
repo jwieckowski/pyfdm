@@ -88,8 +88,8 @@ class fWASPAS(BaseFuzzyMethod):
         Returns
         -------
         np.ndarray, shape (m,)
-            fuzzy WASPAS preference score (total gap) for each
-            alternative; Lower is better (see `_descending`).
+            fuzzy WASPAS preference score for each
+            alternative; higher is better.
 
         Raises
         ------
