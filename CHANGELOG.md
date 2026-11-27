@@ -28,10 +28,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `fCOPRAS` divided the TFNs of Eq. (13) component by component, which gave relative significances with `l > u`, and the centre of area subtracted `m - u` instead of adding `m - l`. Eq. (13) now uses TFN arithmetic and Eq. (14) is `(l + m + u) / 3`, which reproduces Tables 8 and 9 of Narang et al. (2021). A zero sum of the weighted cost criteria raises an error naming the alternative instead of returning 0. The defuzzified Q is logged as an intermediate result; the returned score is still Q / max(Q).
 - `fEDAS` did not reorder the normalized negative distances after `1 - x` (Eq. (23)), which gave `(u, m, l)` TFNs. The crisp scores do not change. The fuzzy appraisal scores are logged as an intermediate result.
 - `fMARCOS` chose the anti-ideal and ideal solutions as whole TFNs by their lower or upper bound, so they could be (1, 1, 3) or (7, 7, 9) instead of (1, 1, 1) and (7, 9, 9); they are now taken componentwise, which reproduces Tables 4-6 of Stanković et al. (2020). Cost criteria were normalized with the anti-ideal instead of the ideal solution (Eq. (22)).
+- `fOCRA` divided the TFNs of Eqs. (19) and (21) component by component. TFN division now reproduces all fuzzy ratings of Table 7 of Ulutaş (2019); the crisp scores do not change.
 
 ### Changed
 
-- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `fEDAS`, `fMABAC`, `fMARCOS`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
+- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `fEDAS`, `fMABAC`, `fMARCOS`, `fOCRA`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
 
 ### Added
 

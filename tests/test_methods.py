@@ -1021,6 +1021,13 @@ def test_fOCRA():
     """
         Test verifying correctness of the fuzzy OCRA method combined with Triangular Fuzzy Number
         Reference value: ULUTAŞ, A. (2019). Supplier selection by using a fuzzy integrated model for a textile company. Engineering Economics, 30(5), 579-590.
+
+        Decision matrix from Table 6, weights from Table 5, C5 and C6 are cost criteria. All steps are compared
+        with Table 7 (three decimals). Table 7 swaps the headers of the cost and benefit columns: the columns
+        labelled I and I-bar hold the ratings of the benefit criteria (Eqs. (21)-(22)) and the columns labelled O
+        and O-bar the ratings of the cost criteria (Eqs. (19)-(20)). Before this fix the fractions of Eqs. (19)
+        and (21) divided the TFNs component by component instead of (a_l / b_u, a_m / b_m, a_u / b_l); the crisp
+        scores were the same, the fuzzy ratings were not.
     """
 
     matrix = np.array([
@@ -1042,9 +1049,26 @@ def test_fOCRA():
     f_ocra = fOCRA()
 
     calculated_result = f_ocra(matrix, weights, types)
+    steps = f_ocra.intermediate_results
+
+    np.testing.assert_allclose(steps['Cost performance rating (Is)']['data'], [
+        (-0.113, 0.102, 0.748), (-0.148, 0.050, 0.643), (-0.115, 0.099, 0.742), (-0.175, 0.009, 0.563),
+        (-0.152, 0.043, 0.631)], atol=0.0011)
+    np.testing.assert_allclose(steps['Linear cost rating (Iss)']['data'], [
+        (-0.676, 0.093, 0.923), (-0.711, 0.041, 0.818), (-0.678, 0.090, 0.917), (-0.738, 0, 0.738),
+        (-0.715, 0.034, 0.806)], atol=0.0011)
+    np.testing.assert_allclose(steps['Profit performance rating (Os)']['data'], [
+        (-0.060, 0.266, 0.796), (-0.115, 0.197, 0.705), (-0.096, 0.221, 0.736), (-0.217, 0.071, 0.537),
+        (-0.160, 0.141, 0.629)], atol=0.0011)
+    np.testing.assert_allclose(steps['Linear profit rating (Oss)']['data'], [
+        (-0.597, 0.195, 1.013), (-0.652, 0.126, 0.922), (-0.633, 0.150, 0.953), (-0.754, 0, 0.754),
+        (-0.697, 0.070, 0.846)], atol=0.0011)
+    np.testing.assert_allclose(steps['Aggregate performance (P)']['data'], [
+        (-2.765, 0.288, 3.428), (-2.855, 0.167, 3.232), (-2.803, 0.240, 3.362), (-2.984, 0, 2.984),
+        (-2.904, 0.104, 3.144)], atol=0.0021)
+
     reference_result = np.array([0.317, 0.181, 0.266, 0, 0.115])
-    
-    assert (np.round(calculated_result.astype(float), 3) == reference_result).all() or np.sum(np.abs(np.round(calculated_result.astype(float), 3) - reference_result)) < 0.05 
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.0011)
     assert (f_ocra.rank() == [1, 3, 2, 5, 4]).all()
 
 def test_fPIV():
