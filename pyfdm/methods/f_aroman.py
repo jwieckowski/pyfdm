@@ -280,10 +280,11 @@ class fAROMAN(BaseFuzzyMethod):
             'Aggregated matrix multiplied by criteria weights'
         )
 
-        # Eq. (32): lambda is the sum of the weights of the cost criteria (modal
-        # values for fuzzy weights).
+        # Eq. (32): lambda is the sum of the weights of the cost criteria, which
+        # assumes weights summing to one; the modal values are normalized so that
+        # lambda stays in [0, 1] also for fuzzy weights that do not sum to one.
         try:
-            lam = float(np.sum(weights[types == -1, 1]))
+            lam = float(np.sum(weights[types == -1, 1]) / np.sum(weights[:, 1]))
         except Exception as e:
             raise RuntimeError(f"Failed to compute lambda: {e}") from e
 

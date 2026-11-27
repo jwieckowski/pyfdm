@@ -78,6 +78,25 @@ def test_fAROMAN():
     # A2 is the best candidate, followed by A3 and A1
     assert (f_aroman.rank() == [3, 1, 2]).all()
 
+def test_fAROMAN_lambda_with_weights_not_summing_to_one():
+    """
+        lambda of Eq. (32) is the share of the weights of the cost criteria, so it has to stay in [0, 1] for fuzzy
+        weights whose modal values do not sum to one, e.g. linguistic weights.
+    """
+
+    matrix = np.array([
+        [[3, 4, 5], [4, 5, 6], [8, 9, 9]],
+        [[6, 7, 8], [4, 5, 6], [1, 2, 3]],
+        [[5, 6, 7], [2, 3, 4], [3, 4, 5]],
+    ])
+    fuzzy_weights = np.array([[5, 7, 9], [7, 9, 9], [3, 5, 7]])
+    types = np.array([1, -1, 1])
+
+    f_aroman = fAROMAN()
+    f_aroman(matrix, fuzzy_weights, types)
+
+    np.testing.assert_allclose(f_aroman.intermediate_results['Lambda (λ)']['data'], [9 / 21])
+
 def test_fCOCOSO():
     """
         Test verifying correctness of the fuzzy COCOSO method combined with Triangular Fuzzy Number
