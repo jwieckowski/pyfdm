@@ -320,26 +320,79 @@ def test_fCOPRAS():
     """
         Test verifying correctness of the fuzzy COPRAS method combined with Triangular Fuzzy Number
         Reference value: Narang, M., Joshi, M. C., & Pal, A. K. (2021). A hybrid fuzzy COPRAS-base-criterion method for multi-criteria decision making. Soft Computing, 25(13), 8391-8399.
+
+        The paper prints only the ratings of DM1 (Table 6), not the aggregated decision matrix. The aggregated
+        matrix below is Table 7 divided by the weights and multiplied by u_j = 9 (Eq. (9)), rounded to thirds
+        (minimum, mean and maximum of three ratings from Table 2); it reproduces Table 7 to 0.001. The weights
+        (0.394, 0.084, 0.523) from Table 5 sum to 1.001 and are rescaled to 1. The steps are compared with
+        Tables 7 and 8 (two decimals) and the result with Table 9 (Q_i and N_i). Table 9 gives Q_1 = 1.014 from
+        the rounded Q of Table 8; the unrounded value is 1.012.
     """
 
+    third = 1 / 3
     matrix = np.array([
-        [[3, 4, 5],[4, 5, 6],[8, 9, 9]],
-        [[6, 7, 8],[4, 5, 6],[1, 2, 3]],
-        [[5, 6, 7],[2, 3, 4],[3, 4, 5]],
-        [[8, 9, 9],[2, 3, 4],[2, 3, 4]],
-        [[7, 8, 9],[7, 8, 9],[5, 6, 7]],
+        [[3, 4 + third, 6], [3, 4 + 2 * third, 6], [7, 8 + third, 9]],
+        [[5, 6 + 2 * third, 8], [3, 4 + 2 * third, 6], [1, 2 + 2 * third, 4]],
+        [[5, 6, 7], [1, 2 + third, 4], [3, 4, 5]],
+        [[7, 8 + 2 * third, 9], [1, 2 + third, 4], [2, 3 + 2 * third, 5]],
+        [[7, 8 + third, 9], [7, 8 + third, 9], [4, 5 + 2 * third, 7]],
     ])
 
-    weights = np.array([0.394, 0.084, 0.522])
+    weights = np.array([0.394, 0.084, 0.523])
+    weights = weights / weights.sum()
     types = np.array([-1, 1, 1])
-    
+
     f_copras = fCOPRAS()
 
     calculated_result = f_copras(matrix, weights, types)
-    reference_result = np.array([1.014, 0.508, 0.590, 0.470, 0.642])
+    steps = f_copras.intermediate_results
 
-    assert (calculated_result == reference_result).all() or np.sum(calculated_result - reference_result) < 0.15
+    table_7 = np.array([
+        [(0.131, 0.190, 0.263), (0.028, 0.044, 0.056), (0.407, 0.484, 0.523)],
+        [(0.219, 0.292, 0.350), (0.028, 0.044, 0.056), (0.058, 0.155, 0.232)],
+        [(0.219, 0.263, 0.306), (0.009, 0.022, 0.037), (0.174, 0.232, 0.291)],
+        [(0.306, 0.379, 0.394), (0.009, 0.022, 0.037), (0.116, 0.213, 0.291)],
+        [(0.306, 0.365, 0.394), (0.065, 0.078, 0.084), (0.232, 0.329, 0.407)],
+    ])
+    np.testing.assert_allclose(
+        steps['Weighted normalized matrix']['data'], table_7, atol=0.001)
+
+    # Table 8: S+, S- and Q
+    np.testing.assert_allclose(steps['Benefit aggregation (Tp)']['data'], [
+        (0.43, 0.53, 0.58), (0.09, 0.20, 0.29), (0.18, 0.25, 0.33), (0.13, 0.23, 0.33), (0.30, 0.41, 0.49)],
+        atol=0.0051)
+    np.testing.assert_allclose(steps['Cost aggregation (Tm)']['data'], [
+        (0.13, 0.19, 0.26), (0.22, 0.29, 0.35), (0.22, 0.26, 0.31), (0.31, 0.38, 0.39), (0.31, 0.37, 0.39)],
+        atol=0.006)  # A5: 0.365 of Table 7 is printed as 0.37
+    np.testing.assert_allclose(steps['Relative significance (Q)']['data'], [
+        (0.63, 0.97, 1.45), (0.23, 0.48, 0.81), (0.35, 0.57, 0.85), (0.25, 0.45, 0.70), (0.43, 0.64, 0.86)],
+        atol=0.0061)
+
+    # Table 9: Q_i and N_i
+    np.testing.assert_allclose(
+        steps['Defuzzified relative significance (Q)']['data'],
+        [1.014, 0.508, 0.590, 0.470, 0.642], atol=0.003)
+    np.testing.assert_allclose(
+        calculated_result, np.array([100, 50.07, 58.13, 46.31, 63.26]) / 100, atol=0.0015)
     assert (f_copras.rank() == [1, 4, 3, 5, 2]).all()
+
+
+def test_fCOPRAS_zero_cost_sum():
+    """
+        Eq. (13) divides by the sum of the weighted cost criteria, so a zero sum raises an error naming the
+        alternative instead of returning NaN or 0.
+    """
+    matrix = np.array([
+        [[0, 1, 2], [2, 3, 4]],
+        [[1, 2, 3], [3, 4, 5]],
+        [[2, 3, 4], [1, 2, 3]],
+    ])
+    weights = np.array([0.5, 0.5])
+    types = np.array([-1, 1])
+
+    with pytest.raises(RuntimeError, match=r"Alternatives \[0\]"):
+        fCOPRAS()(matrix, weights, types)
+
 
 def test_fEDAS():
     """
