@@ -164,6 +164,7 @@ class fMARCOS(BaseFuzzyMethod):
         try:
             # Eqs. (20)-(21), taken componentwise as in the example of
             # Stankovic et al. (2020), e.g. ID of C2 is (7, 9, 9)
+            matrix = np.asarray(matrix, dtype=float)
             lowest = np.min(matrix, axis=0)
             highest = np.max(matrix, axis=0)
             benefit = (types == 1)[:, None]

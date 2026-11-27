@@ -27,14 +27,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `max_normalization` divided each TFN component by its own maximum and did not reorder the complement for cost criteria, so cost criteria gave `(u, m, l)` values. It now divides by the largest upper bound of the criterion and returns `(1 - u/c, 1 - m/c, 1 - l/c)` for cost criteria. This changes the scores of `fCODAS` (the ranking of its test example is unchanged).
 - `fCOPRAS` divided the TFNs of Eq. (13) component by component, which gave relative significances with `l > u`, and the centre of area subtracted `m - u` instead of adding `m - l`. Eq. (13) now uses TFN arithmetic and Eq. (14) is `(l + m + u) / 3`, which reproduces Tables 8 and 9 of Narang et al. (2021). A zero sum of the weighted cost criteria raises an error naming the alternative instead of returning 0. The defuzzified Q is logged as an intermediate result; the returned score is still Q / max(Q).
 - `fEDAS` did not reorder the normalized negative distances after `1 - x` (Eq. (23)), which gave `(u, m, l)` TFNs. The crisp scores do not change. The fuzzy appraisal scores are logged as an intermediate result.
-- `fMARCOS` chose the anti-ideal and ideal solutions as whole TFNs by their lower or upper bound, so they could be (1, 1, 3) or (7, 7, 9) instead of (1, 1, 1) and (7, 9, 9); they are now taken componentwise, which reproduces Tables 4-6 of Stanković et al. (2020). Cost criteria were normalized with the anti-ideal instead of the ideal solution (Eq. (22)).
+- `fMARCOS` chose the anti-ideal and ideal solutions as whole TFNs by their lower or upper bound, so they could be (1, 1, 3) or (7, 7, 9) instead of (1, 1, 1) and (7, 9, 9); they are now taken componentwise, which reproduces Tables 4-6 of Stanković et al. (2020). Cost criteria were normalized with the anti-ideal instead of the ideal solution (Eq. (22)). An integer decision matrix no longer gives NaN scores.
 - `fOCRA` divided the TFNs of Eqs. (19) and (21) component by component. TFN division now reproduces all fuzzy ratings of Table 7 of Ulutaş (2019); the crisp scores do not change.
 - `waspas_normalization` returned `(u, m, l)` TFNs for cost criteria; it now reorders `min(l) / x`.
 - Documentation of `vector_normalization` and `sqrt_normalization`: both divide by a norm taken over all three TFN components, not component by component.
 
 ### Changed
 
-- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `fEDAS`, `fMABAC`, `fMARCOS`, `fOCRA`, `fPIV`, `fRAFSI`, `fTOPSIS`, `fVIKOR`, `fWASPAS`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
+- The tests of `fARAS`, `fAROMAN`, `fCOCOSO`, `fCODAS`, `fCOPRAS`, `fEDAS`, `fERVD`, `fMABAC`, `fMAIRCA`, `fMARCOS`, `fMOORA`, `fOCRA`, `fPIV`, `fRAFSI`, `fRIM`, `fSPOTIS`, `fTOPSIS`, `fVIKOR`, `fWASPAS`, `fWPM`, `fWSM`, `max_normalization` and `sum_normalization` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
 
 ### Added
 

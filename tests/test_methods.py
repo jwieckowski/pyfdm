@@ -961,6 +961,21 @@ def test_fMARCOS():
     np.testing.assert_array_equal(rank[[23, 35, 1]], [28, 29, 30])
     assert rank[2] == rank[37] == 31.5
 
+def test_fMARCOS_integer_matrix():
+    """
+        An integer decision matrix gives the same scores as the same matrix of floats.
+    """
+    matrix = np.array([
+        [[3, 4, 5], [4, 5, 6], [8, 9, 9]],
+        [[6, 7, 8], [4, 5, 6], [1, 2, 3]],
+        [[5, 6, 7], [2, 3, 4], [3, 4, 5]],
+    ])
+    weights = np.array([[0.2, 0.3, 0.4], [0.2, 0.3, 0.4], [0.2, 0.3, 0.4]])
+    types = np.array([1, -1, 1])
+    np.testing.assert_allclose(
+        fMARCOS()(matrix, weights, types), fMARCOS()(matrix.astype(float), weights, types))
+
+
 def test_fMOORA():
     """
         Test verifying correctness of the fuzzy MOORA method combined with Triangular Fuzzy Number
