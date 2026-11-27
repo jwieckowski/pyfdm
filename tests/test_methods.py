@@ -200,6 +200,24 @@ def test_fCOCOSO():
     assert (f_cocoso.rank() == [4, 5, 3, 2, 1]).all()
 
 
+def test_fCOCOSO_rejects_alternative_worst_on_every_criterion():
+    """
+        An alternative with the worst value on every criterion has all normalized values equal to zero, so the fb
+        strategy divides by the zero minimum of S and P (Rasoanaivo et al., 2024). fCOCOSO has to name the alternative
+        instead of returning NaN scores.
+    """
+
+    matrix = np.array([
+        [[3, 4, 5], [4, 5, 6], [8, 9, 9]],
+        [[6, 7, 8], [4, 5, 6], [2, 3, 4]],
+        [[1, 1, 2], [7, 8, 9], [1, 1, 2]],
+    ], dtype=float)
+    weights = np.array([0.3, 0.3, 0.4])
+    types = np.array([1, -1, 1])
+
+    with pytest.raises(RuntimeError, match=r"Alternatives \[3\] have the worst value on every criterion"):
+        fCOCOSO()(matrix, weights, types)
+
 def test_fCODAS():
     """
         Test verifying correctness of the fuzzy CODAS method combined with Triangular Fuzzy Number

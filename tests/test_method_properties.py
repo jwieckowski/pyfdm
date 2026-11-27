@@ -39,10 +39,11 @@ CONFIGURED = {
 VIOLATES_DOMINANCE = {}
 
 # fCOCOSO divides by the smallest weighted sum, which is zero when one
-# alternative is the worst one on every criterion.
+# alternative is the worst one on every criterion, and raises an error
+# naming that alternative (Rasoanaivo et al., 2024).
 FAILS_FOR_DOMINATED = {
     **VIOLATES_DOMINANCE,
-    "fCOCOSO": "division by the zero minimum weighted sum",
+    "fCOCOSO": "raises an error for an alternative that is the worst on every criterion",
 }
 
 METHOD_NAMES = sorted(

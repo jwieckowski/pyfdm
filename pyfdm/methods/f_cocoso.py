@@ -247,6 +247,16 @@ class fCOCOSO(BaseFuzzyMethod):
         except Exception as e:
             raise RuntimeError(f"Failed to compute S/P components: {e}") from e
 
+        # fb divides by the smallest S and P, which are zero for an alternative that
+        # has the worst value on every criterion (Rasoanaivo et al., 2024)
+        worst = np.where((S[:, 0] == 0) | (P[:, 0] == 0))[0]
+        if worst.size:
+            raise ValueError(
+                f"Alternatives {[int(i) + 1 for i in worst]} have the worst value on every criterion, "
+                "so their normalized values are all zero and the fb strategy of CoCoSo divides by zero. "
+                "Such an alternative is the worst one and can be removed from the decision matrix."
+            )
+
         self._log_step(
             self.logger,
             'Sum of comparability (S)',
