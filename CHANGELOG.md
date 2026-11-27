@@ -20,6 +20,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `fAROMAN` follows Čubranić-Dobrodolac et al. (2023): normalization No. 1 is the same for both criteria types, normalization No. 2 divides by the fuzzy norm, `lambda` is the share of the weights of the cost criteria and `A - L` is a fuzzy subtraction. The example of Gottwald et al. (2024) is now reproduced (Tables 8-10 and 13-15).
 - `fCOCOSO` no longer halves the final score (Eq. 28 of Ulutaş et al., 2021); the ranking is unchanged.
 - `fERVD` decides from the modal values whether a TFN is a gain or a loss, so a TFN that straddles the reference point gives a valid TFN.
+- `fRIM` without a reference ideal used the 45th-55th percentiles of the decision matrix and ignored the criteria types. As in pymcdm's RIM, the reference ideal is now the upper bound of the range for benefit criteria and the lower bound for cost criteria; a range derived from the decision matrix is reported with a `UserWarning`.
+- `fCOCOSO` raises an error naming an alternative with the worst value on every criterion, for which the fb strategy divides by zero, instead of returning NaN scores.
 
 ### Changed
 
