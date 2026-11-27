@@ -99,11 +99,28 @@ def test_fCOCOSO():
     types = np.array([-1, 1, 1, 1, -1, 1, 1])
 
     f_cocoso = fCOCOSO()
+    calculated_result = f_cocoso(matrix, weights, types)
+    steps = f_cocoso.intermediate_results
 
-    f_cocoso(matrix, weights, types)
-    reference_result = np.array([4, 5, 3, 2, 1])
+    # Table 13
+    reference_S = np.array([[0.066, 0.541, 2.991], [0.062, 0.516, 2.845], [0.111, 0.608, 2.892], [0.082, 0.603, 3.094], [0.101, 0.657, 3.227]])
+    reference_P = np.array([[3.075, 6.373, 6.946], [2.472, 6.338, 6.933], [4.135, 6.398, 6.934], [2.668, 6.466, 6.950], [3.630, 6.560, 6.964]])
+    np.testing.assert_allclose(steps['Sum of comparability (S)']['data'], reference_S, atol=0.001)
+    np.testing.assert_allclose(steps['Sum of power weights (P)']['data'], reference_P, atol=0.001)
 
-    assert (f_cocoso.rank() == reference_result).all()
+    # Table 14. The paper computes fb from the rounded minimum S_l = 0.062 (0.06244 unrounded), which changes fb by up to
+    # 0.7%, so fb and the final scores are compared with a relative tolerance.
+    reference_fa = np.array([[0.063, 0.197, 0.606], [0.051, 0.195, 0.596], [0.085, 0.200, 0.599], [0.055, 0.202, 0.612], [0.075, 0.206, 0.621]])
+    reference_fb = np.array([[2.308, 11.304, 51.052], [2.000, 10.886, 48.692], [3.463, 12.395, 49.450], [2.402, 12.342, 52.715], [3.097, 13.250, 54.866]])
+    reference_fc = np.array([[0.308, 0.678, 0.975], [0.249, 0.673, 0.959], [0.417, 0.687, 0.964], [0.270, 0.694, 0.986], [0.366, 0.708, 1.000]])
+    np.testing.assert_allclose(steps['Fuzzy score fa']['data'], reference_fa, atol=0.001)
+    np.testing.assert_allclose(steps['Fuzzy score fb']['data'], reference_fb, rtol=0.01)
+    np.testing.assert_allclose(steps['Fuzzy score fc']['data'], reference_fc, atol=0.001)
+
+    # Table 16
+    reference_result = np.array([9.096, 8.680, 9.226, 9.427, 9.946])
+    np.testing.assert_allclose(calculated_result, reference_result, rtol=0.01)
+    assert (f_cocoso.rank() == [4, 5, 3, 2, 1]).all()
 
 
 def test_fCODAS():

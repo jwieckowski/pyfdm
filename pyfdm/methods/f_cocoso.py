@@ -330,12 +330,8 @@ class fCOCOSO(BaseFuzzyMethod):
         )
 
         try:
-            # Final COCOSO aggregation
-            result = (
-                (nfa * nfb * nfc) ** (1 / 3)
-                +
-                (nfa + nfb + nfc) / 3
-            ) / 2
+            # Final COCOSO aggregation, Eq. (28) of Ulutaş et al. (2021)
+            result = (nfa * nfb * nfc) ** (1 / 3) + (nfa + nfb + nfc) / 3
         except Exception as e:
             raise RuntimeError(f"Failed to compute final assessment score: {e}") from e
 
