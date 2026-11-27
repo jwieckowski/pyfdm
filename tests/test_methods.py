@@ -701,7 +701,8 @@ def test_fSPOTIS():
     reference_result = np.array([0.50416561, 0.41542608, 0.5462349])
 
     assert (calculated_result == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
-    assert (f_spotis.rank() == [2, 3, 1]).all()
+    # Lower distance from the ideal solution point is better
+    assert (f_spotis.rank() == [2, 1, 3]).all()
 
 def test_fTOPSIS():
     """
