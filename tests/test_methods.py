@@ -796,8 +796,16 @@ def test_fMAIRCA_rejects_cost_criteria_with_type_agnostic_normalization():
 
 def test_fMARCOS():
     """
-        Test verifying correctness of the fuzzy MAARCOS method combined with Triangular Fuzzy Number
+        Test verifying correctness of the fuzzy MARCOS method combined with Triangular Fuzzy Number
         Reference value: Stanković, M., Stević, Ž., Das, D. K., Subotić, M., & Pamučar, D. (2020). A new fuzzy MARCOS method for road traffic risk analysis. Mathematics, 8(3), 457.
+
+        Decision matrix from Table 2, aggregated weights from Section 4, all criteria are benefit criteria. The
+        printed rows of Tables 4 and 5 (AAI, A1-A3, A23-A25, A36-A38 and ID) and Table 6 are compared.
+        Before this fix AAI and ID were whole TFNs chosen by their lower or upper bound, e.g. ID of C2 was A16
+        (7, 7, 9) instead of (7, 9, 9) and AAI of C2 was (1, 1, 3) instead of (1, 1, 1).
+        The paper divides by sums of rounded values (e.g. D = (1.454, 6.785, 27.103) against (1.458, 6.785,
+        27.040) here), so K, f(K) and f(Ki) agree to 0.5%. Table 6 ranks ties with dense ranks (A3 and A38 are
+        identical, as are A13 and A27), so ranks below A13 are one lower there than here.
     """
 
     matrix = np.array([
@@ -891,12 +899,67 @@ def test_fMARCOS():
     f_marcos = fMARCOS()
 
     calculated_result = f_marcos(matrix, weights, criteria_types)
-    reference_result = np.array([0.181, 0.084, 0.083])
-    
-    assert (np.round(calculated_result[:3], 4) == reference_result).all() or np.sum(np.abs(calculated_result[:3] - reference_result)) < 0.06
+    steps = f_marcos.intermediate_results
+    printed = [0, 1, 2, 3, 23, 24, 25, 36, 37, 38, 39]
+
+    table_4 = np.array([
+        [(0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.143, 0.143, 0.143), (0.111, 0.111, 0.111)],  # AAI
+        [(0.111, 0.111, 0.111), (0.111, 0.111, 0.333), (0.111, 0.111, 0.111), (0.333, 0.556, 0.556), (0.429, 0.714, 0.714), (0.333, 0.333, 0.556)],  # A1
+        [(0.111, 0.111, 0.333), (0.111, 0.111, 0.333), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.143, 0.429, 0.429), (0.111, 0.111, 0.333)],  # A2
+        [(0.333, 0.333, 0.556), (0.111, 0.111, 0.333), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.143, 0.143, 0.143), (0.111, 0.111, 0.333)],  # A3
+        [(0.333, 0.333, 0.556), (0.333, 0.556, 0.556), (0.778, 1, 1), (0.778, 0.778, 1), (0.429, 0.714, 0.714), (0.778, 1, 1)],  # A23
+        [(0.111, 0.111, 0.333), (0.333, 0.333, 0.556), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.143, 0.143, 0.143), (0.111, 0.111, 0.333)],  # A24
+        [(0.111, 0.333, 0.333), (0.333, 0.556, 0.556), (0.111, 0.111, 0.111), (0.111, 0.111, 0.333), (0.143, 0.143, 0.143), (0.111, 0.111, 0.111)],  # A25
+        [(0.111, 0.111, 0.333), (0.111, 0.111, 0.333), (0.111, 0.111, 0.111), (0.111, 0.111, 0.333), (0.143, 0.429, 0.429), (0.111, 0.111, 0.333)],  # A36
+        [(0.556, 0.556, 0.778), (0.111, 0.111, 0.333), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.143, 0.429, 0.429), (0.333, 0.333, 0.556)],  # A37
+        [(0.333, 0.333, 0.556), (0.111, 0.111, 0.333), (0.111, 0.111, 0.111), (0.111, 0.111, 0.111), (0.143, 0.143, 0.143), (0.111, 0.111, 0.333)],  # A38
+        [(0.778, 1, 1), (0.778, 1, 1), (0.778, 1, 1), (0.778, 0.778, 1), (0.714, 1, 1), (0.778, 1, 1)],  # ID
+    ])
+    table_5 = np.array([
+        [(0.011, 0.019, 0.037), (0.015, 0.028, 0.052), (0.011, 0.023, 0.046), (0.007, 0.013, 0.026), (0.012, 0.021, 0.038), (0.007, 0.011, 0.021)],  # AAI
+        [(0.011, 0.019, 0.037), (0.015, 0.028, 0.157), (0.011, 0.023, 0.046), (0.021, 0.066, 0.13), (0.035, 0.106, 0.188), (0.02, 0.034, 0.103)],  # A1
+        [(0.011, 0.019, 0.112), (0.015, 0.028, 0.157), (0.011, 0.023, 0.046), (0.007, 0.013, 0.026), (0.012, 0.064, 0.113), (0.007, 0.011, 0.062)],  # A2
+        [(0.033, 0.058, 0.187), (0.015, 0.028, 0.157), (0.011, 0.023, 0.046), (0.007, 0.013, 0.026), (0.012, 0.021, 0.038), (0.007, 0.011, 0.062)],  # A3
+        [(0.033, 0.058, 0.187), (0.044, 0.141, 0.262), (0.077, 0.203, 0.411), (0.05, 0.092, 0.234), (0.035, 0.106, 0.188), (0.046, 0.102, 0.185)],  # A23
+        [(0.011, 0.019, 0.112), (0.044, 0.085, 0.262), (0.011, 0.023, 0.046), (0.007, 0.013, 0.026), (0.012, 0.021, 0.038), (0.007, 0.011, 0.062)],  # A24
+        [(0.011, 0.058, 0.112), (0.044, 0.141, 0.262), (0.011, 0.023, 0.046), (0.007, 0.013, 0.078), (0.012, 0.021, 0.038), (0.007, 0.011, 0.021)],  # A25
+        [(0.011, 0.019, 0.112), (0.015, 0.028, 0.157), (0.011, 0.023, 0.046), (0.007, 0.013, 0.078), (0.012, 0.064, 0.113), (0.007, 0.011, 0.062)],  # A36
+        [(0.054, 0.096, 0.261), (0.015, 0.028, 0.157), (0.011, 0.023, 0.046), (0.007, 0.013, 0.026), (0.012, 0.064, 0.113), (0.02, 0.034, 0.103)],  # A37
+        [(0.033, 0.058, 0.187), (0.015, 0.028, 0.157), (0.011, 0.023, 0.046), (0.007, 0.013, 0.026), (0.012, 0.021, 0.038), (0.007, 0.011, 0.062)],  # A38
+        [(0.076, 0.174, 0.336), (0.103, 0.254, 0.471), (0.077, 0.203, 0.411), (0.05, 0.092, 0.234), (0.059, 0.149, 0.263), (0.046, 0.102, 0.185)],  # ID
+    ])
+    np.testing.assert_allclose(
+        np.asarray(steps['Normalized matrix']['data'])[printed], table_4, atol=0.0006)
+    np.testing.assert_allclose(
+        np.asarray(steps['Weighted matrix']['data'])[printed], table_5, atol=0.0011)
+
+    # Table 6 for A1, A2, A3, A23, A24, A25, A36, A37, A38
+    alternatives = [0, 1, 2, 22, 23, 24, 35, 36, 37]
+    np.testing.assert_allclose(steps['Defuzzified D']['data'], [9.283], rtol=0.005)
+    np.testing.assert_allclose(np.asarray(steps['f(K-)']['data'])[alternatives], [
+        (0.006, 0.031, 0.173), (0.004, 0.018, 0.135), (0.005, 0.017, 0.134), (0.016, 0.078, 0.383),
+        (0.005, 0.019, 0.142), (0.005, 0.030, 0.145), (0.004, 0.018, 0.148), (0.007, 0.029, 0.184),
+        (0.005, 0.017, 0.134)], rtol=0.005, atol=0.0006)
+    np.testing.assert_allclose(np.asarray(steps['f(K+)']['data'])[alternatives], [
+        (0.056, 0.257, 1.143), (0.031, 0.147, 0.891), (0.041, 0.144, 0.890), (0.140, 0.653, 2.536),
+        (0.045, 0.160, 0.942), (0.045, 0.249, 0.961), (0.031, 0.147, 0.981), (0.058, 0.240, 1.220),
+        (0.041, 0.144, 0.890)], rtol=0.005, atol=0.0006)
+    np.testing.assert_allclose(np.asarray(steps['Defuzzified K-']['data'])[alternatives],
+        [3.445, 2.337, 2.330, 8.184, 2.519, 3.095, 2.476, 3.464, 2.330], rtol=0.005)
+    np.testing.assert_allclose(np.asarray(steps['Defuzzified K+']['data'])[alternatives],
+        [0.466, 0.322, 0.321, 1.099, 0.346, 0.416, 0.343, 0.472, 0.321], rtol=0.005)
+    np.testing.assert_allclose(np.asarray(steps['Defuzzified f(K-)']['data'])[alternatives],
+        [0.050, 0.035, 0.035, 0.118, 0.037, 0.045, 0.037, 0.051, 0.035], atol=0.0006)
+    np.testing.assert_allclose(np.asarray(steps['Defuzzified f(K+)']['data'])[alternatives],
+        [0.371, 0.252, 0.251, 0.882, 0.271, 0.333, 0.267, 0.373, 0.251], atol=0.0011)
+    np.testing.assert_allclose(calculated_result[alternatives],
+        [0.181, 0.084, 0.083, 1.082, 0.097, 0.144, 0.095, 0.185, 0.083], atol=0.0021)
+
     rank = f_marcos.rank()
-    assert int(rank[22]) == 1
-    assert int(rank[36]) == 14
+    # dense ranks of Table 6: 15, 29, 30, 1, 27, 20, 28, 14, 30
+    np.testing.assert_array_equal(rank[[0, 22, 24, 36]], [15, 1, 20, 14])
+    np.testing.assert_array_equal(rank[[23, 35, 1]], [28, 29, 30])
+    assert rank[2] == rank[37] == 31.5
 
 def test_fMOORA():
     """

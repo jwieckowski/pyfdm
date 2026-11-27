@@ -162,18 +162,13 @@ class fMARCOS(BaseFuzzyMethod):
 
         # ── Step 1: AAI and AI solutions ─────────────────────────────
         try:
-            aai = np.zeros((1, n, 3))
-            ai = np.zeros((1, n, 3))
-
-            for j in range(n):
-                col = matrix[:, j, :]
-
-                if types[j] == 1:      # benefit
-                    aai[0, j] = min(col, key=lambda x: x[0])
-                    ai[0, j] = max(col, key=lambda x: x[2])
-                else:                  # cost
-                    aai[0, j] = max(col, key=lambda x: x[2])
-                    ai[0, j] = min(col, key=lambda x: x[0])
+            # Eqs. (20)-(21), taken componentwise as in the example of
+            # Stankovic et al. (2020), e.g. ID of C2 is (7, 9, 9)
+            lowest = np.min(matrix, axis=0)
+            highest = np.max(matrix, axis=0)
+            benefit = (types == 1)[:, None]
+            aai = np.where(benefit, lowest, highest)[None]
+            ai = np.where(benefit, highest, lowest)[None]
 
             extended = np.concatenate([aai, matrix, ai], axis=0)
 
@@ -196,7 +191,8 @@ class fMARCOS(BaseFuzzyMethod):
                     if types[j] == 1:
                         nmatrix[i, j] = extended[i, j] / ai[0, j, 2]
                     else:
-                        nmatrix[i, j] = aai[0, j, 0] / extended[i, j, ::-1]
+                        # Eq. (22): the lower bound of the ideal solution
+                        nmatrix[i, j] = ai[0, j, 0] / extended[i, j, ::-1]
 
             wmatrix = nmatrix * weights
 
