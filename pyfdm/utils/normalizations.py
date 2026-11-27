@@ -544,7 +544,8 @@ def waspas_normalization(
             nmatrix[:, types == 1] = matrix[:, types == 1] / np.max(matrix[:, types == 1, 2], axis=0)[...,None]
 
         if -1 in types:
-            nmatrix[:, types == -1] = np.min(matrix[:, types == -1, 0], axis=0)[...,None] / matrix[:, types == -1]
+            # min(l) / (l, m, u) = (min(l) / u, min(l) / m, min(l) / l)
+            nmatrix[:, types == -1] = np.min(matrix[:, types == -1, 0], axis=0)[...,None] / matrix[:, types == -1][..., ::-1]
             
         return nmatrix.astype(float)
 

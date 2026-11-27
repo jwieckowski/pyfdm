@@ -1631,28 +1631,27 @@ def test_fVIKOR_mlava():
     assert (ranks[1] == [5, 3, 1, 6, 4, 2]).all()
     assert (ranks[2] == [5, 3, 1, 6, 4, 2]).all()
 
-def test_fWPASPAS():
+def test_fWASPAS():
     """
-        Test verifying correctness of the fuzzy WPM method combined with Triangular Fuzzy Number
-        Reference value: Turskis, Z., Zavadskas, E. K., Antuchevičienė, J., & Kosareva, N. (2015). A hybrid model based on fuzzy AHP and fuzzy WASPAS for construction site selection.
+        Test verifying correctness of the fuzzy WASPAS method combined with Triangular Fuzzy Number
+        Reference value: Turskis, Z., Zavadskas, E. K., Antuchevičienė, J., & Kosareva, N. (2015). A hybrid model based on fuzzy AHP and fuzzy WASPAS for construction site selection. International Journal of Computers Communications & Control, 10(6), 873-888.
+
+        Decision matrix and weights from Table 4, all attributes are benefit attributes. The steps are compared with
+        Tables 5-8 (two decimals). The old test expected 0.87 for A3 instead of 0.80 and passed because of a loose
+        tolerance.
     """
 
+    # Table 4: rows are the attributes x1..x8, columns A1..A4
     matrix = np.array([
-        [[0.21,0.28,0.35],[0.5,0.6,0.7],[0.6,0.7,0.8],[0.6,0.7,0.8],[0.6,0.7,0.8]],
-        [[0.16,0.20,0.23],[0.6,0.7,0.8],[0.6,0.7,0.8],[0.8,0.9,1.0],[0.5,0.6,0.7]],
-        [[0.14,0.16,0.17],[0.8,0.9,1.0],[0.5,0.6,0.7],[0.6,0.7,0.8],[0.6,0.7,0.8]],
-        [[0.09,0.12,0.17],[0.5,0.6,0.7],[0.6,0.7,0.8],[0.5,0.6,0.7],[0.4,0.5,0.6]],
-        [[0.07,0.08,0.12],[0.8,0.9,1.0],[0.7,0.8,0.9],[0.6,0.7,0.8],[0.5,0.6,0.7]],
-        [[0.05,0.06,0.09],[0.5,0.6,0.7],[0.8,0.9,1.0],[0.6,0.7,0.8],[0.8,0.9,1.0]],
-        [[0.03,0.05,0.07],[0.4,0.5,0.6],[0.5,0.6,0.7],[0.8,0.9,1.0],[0.7,0.8,0.9]],
-        [[0.01,0.03,0.06],[0.5,0.6,0.7],[0.4,0.5,0.6],[0.4,0.5,0.6],[0.5,0.6,0.7]]
-    ])
-
-    M = []
-    for j in range(matrix.shape[1]):
-        M.append([matrix[i, j] for i in range(matrix.shape[0])])
-    M = np.array(M)
-    matrix = M[1:]
+        [[0.5, 0.6, 0.7], [0.6, 0.7, 0.8], [0.6, 0.7, 0.8], [0.6, 0.7, 0.8]],
+        [[0.6, 0.7, 0.8], [0.6, 0.7, 0.8], [0.8, 0.9, 1.0], [0.5, 0.6, 0.7]],
+        [[0.8, 0.9, 1.0], [0.5, 0.6, 0.7], [0.6, 0.7, 0.8], [0.6, 0.7, 0.8]],
+        [[0.5, 0.6, 0.7], [0.6, 0.7, 0.8], [0.5, 0.6, 0.7], [0.4, 0.5, 0.6]],
+        [[0.8, 0.9, 1.0], [0.7, 0.8, 0.9], [0.6, 0.7, 0.8], [0.5, 0.6, 0.7]],
+        [[0.5, 0.6, 0.7], [0.8, 0.9, 1.0], [0.6, 0.7, 0.8], [0.8, 0.9, 1.0]],
+        [[0.4, 0.5, 0.6], [0.5, 0.6, 0.7], [0.8, 0.9, 1.0], [0.7, 0.8, 0.9]],
+        [[0.5, 0.6, 0.7], [0.4, 0.5, 0.6], [0.4, 0.5, 0.6], [0.5, 0.6, 0.7]],
+    ]).transpose(1, 0, 2)
 
     weights = np.array([
         [0.21, 0.28, 0.35],
@@ -1669,11 +1668,49 @@ def test_fWPASPAS():
     f_waspas = fWASPAS()
 
     calculated_result = f_waspas(matrix, weights, types)
-    ref_pref = [0.76, 0.77, 0.870, 0.73]
-    ref_rank = [3, 2, 1, 4]
+    steps = f_waspas.intermediate_results
 
-    assert (np.round(calculated_result.astype(float), 2) == ref_pref).all() or np.sum(np.abs(calculated_result - ref_pref)) < 0.1
-    assert (f_waspas.rank() == ref_rank).all()
+    table_5 = np.array([
+        [(0.63, 0.75, 0.88), (0.75, 0.88, 1.00), (0.75, 0.88, 1.00), (0.75, 0.88, 1.00)],
+        [(0.60, 0.70, 0.80), (0.60, 0.70, 0.80), (0.80, 0.90, 1.00), (0.50, 0.60, 0.70)],
+        [(0.80, 0.90, 1.00), (0.50, 0.60, 0.70), (0.60, 0.70, 0.80), (0.60, 0.70, 0.80)],
+        [(0.63, 0.75, 0.88), (0.75, 0.88, 1.00), (0.63, 0.75, 0.88), (0.50, 0.63, 0.75)],
+        [(0.80, 0.90, 1.00), (0.70, 0.80, 0.90), (0.60, 0.70, 0.80), (0.50, 0.60, 0.70)],
+        [(0.50, 0.60, 0.70), (0.80, 0.90, 1.00), (0.60, 0.70, 0.80), (0.80, 0.90, 1.00)],
+        [(0.40, 0.50, 0.60), (0.50, 0.60, 0.70), (0.80, 0.90, 1.00), (0.70, 0.80, 0.90)],
+        [(0.71, 0.86, 1.00), (0.57, 0.71, 0.86), (0.57, 0.71, 0.86), (0.71, 0.86, 1.00)],
+    ]).transpose(1, 0, 2)
+    table_6 = np.array([
+        [(0.13, 0.21, 0.31), (0.16, 0.25, 0.35), (0.16, 0.25, 0.35), (0.16, 0.25, 0.35)],
+        [(0.10, 0.14, 0.18), (0.10, 0.14, 0.18), (0.13, 0.18, 0.23), (0.08, 0.12, 0.16)],
+        [(0.11, 0.14, 0.17), (0.07, 0.10, 0.12), (0.08, 0.11, 0.14), (0.08, 0.11, 0.14)],
+        [(0.06, 0.09, 0.15), (0.07, 0.11, 0.17), (0.06, 0.09, 0.15), (0.05, 0.08, 0.13)],
+        [(0.06, 0.07, 0.12), (0.05, 0.06, 0.11), (0.04, 0.06, 0.10), (0.04, 0.05, 0.08)],
+        [(0.03, 0.04, 0.06), (0.04, 0.05, 0.09), (0.03, 0.04, 0.07), (0.04, 0.05, 0.09)],
+        [(0.01, 0.03, 0.04), (0.02, 0.03, 0.05), (0.02, 0.05, 0.07), (0.02, 0.04, 0.06)],
+        [(0.01, 0.03, 0.06), (0.01, 0.02, 0.05), (0.01, 0.02, 0.05), (0.01, 0.03, 0.06)],
+    ]).transpose(1, 0, 2)
+    table_7 = np.array([
+        [(0.85, 0.92, 0.97), (0.90, 0.96, 1.00), (0.90, 0.96, 1.00), (0.90, 0.96, 1.00)],
+        [(0.89, 0.93, 0.96), (0.89, 0.93, 0.96), (0.95, 0.98, 1.00), (0.85, 0.90, 0.94)],
+        [(0.96, 0.98, 1.00), (0.89, 0.92, 0.95), (0.92, 0.94, 0.97), (0.92, 0.94, 0.97)],
+        [(0.92, 0.97, 0.99), (0.95, 0.98, 1.00), (0.92, 0.97, 0.99), (0.89, 0.95, 0.97)],
+        [(0.97, 0.99, 1.00), (0.96, 0.98, 0.99), (0.94, 0.97, 0.98), (0.92, 0.96, 0.98)],
+        [(0.94, 0.97, 0.98), (0.98, 0.99, 1.00), (0.96, 0.98, 0.99), (0.98, 0.99, 1.00)],
+        [(0.94, 0.97, 0.98), (0.95, 0.97, 0.99), (0.98, 0.99, 1.00), (0.98, 0.99, 1.00)],
+        [(0.98, 1.00, 1.00), (0.97, 0.99, 1.00), (0.97, 0.99, 1.00), (0.98, 1.00, 1.00)],
+    ]).transpose(1, 0, 2)
+    # 0.625 and 0.875 are printed as 0.63 and 0.88, 0.025 as 0.03
+    np.testing.assert_allclose(steps['Normalized matrix']['data'], table_5, atol=0.0051)
+    np.testing.assert_allclose(steps['WSM weighted matrix']['data'], table_6, atol=0.0051)
+    np.testing.assert_allclose(steps['WPM weighted matrix']['data'], table_7, atol=0.0051)
+
+    # Table 8
+    np.testing.assert_allclose(steps['WSM scores (Q)']['data'], [0.78, 0.79, 0.82, 0.75], atol=0.0051)
+    np.testing.assert_allclose(steps['WPM scores (P)']['data'], [0.74, 0.75, 0.79, 0.71], atol=0.0051)
+    np.testing.assert_allclose(steps['Adaptive coefficient (d)']['data'], [0.49], atol=0.0051)
+    np.testing.assert_allclose(calculated_result, [0.76, 0.77, 0.80, 0.73], atol=0.0051)
+    assert (f_waspas.rank() == [3, 2, 1, 4]).all()
 
 def test_fWPM():
     """

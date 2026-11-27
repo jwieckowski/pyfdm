@@ -261,3 +261,11 @@ def test_cocoso_normalization():
     reference_value = np.array([0.293, 0.589, 0.901])
 
     assert (np.round(calculated_value[0, 0].astype(float), 3) == reference_value).all() or np.sum(np.abs(calculated_value[0, 0] - reference_value)) < 0.05
+
+def test_waspas_normalization_cost_order():
+    """
+        Cost criteria are normalized as min(l) / x, which for a TFN is (min(l) / u, min(l) / m, min(l) / l).
+    """
+    matrix = np.array([[[1, 2, 4]], [[2, 4, 5]]], dtype=float)
+    calculated_value = norms.waspas_normalization(matrix, np.array([-1]))
+    np.testing.assert_allclose(calculated_value[:, 0], [[1 / 4, 1 / 2, 1], [1 / 5, 1 / 4, 1 / 2]])
