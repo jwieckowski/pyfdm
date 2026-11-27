@@ -6,6 +6,22 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- `fMAIRCA` and `fSPOTIS` ranked alternatives in descending order of their scores, although lower scores are better for both methods, so the best alternative was ranked last.
+- `fMOORA` lost the sign of `Sp - Sm`, so an alternative with larger cost than benefit sums got a high score and reversing the criteria types did not change the ranking.
+- `fERVD` reversed the ideal and anti-ideal solutions for cost criteria twice, so cost criteria acted as benefit criteria.
+- `fMAIRCA` raises `ValueError` for cost criteria combined with vector, SAW or sqrt normalization, which ignore the criteria types.
+- `fWSM` and `fWPM` raise `ValueError` for cost criteria without normalization instead of treating them as benefit criteria.
+- Documentation of the scores returned by `fWSM`, `fWPM` and `fWASPAS`: higher scores are better.
+- `SyntaxWarning` about the invalid escape sequence `\m` when importing `pyfdm.graphs` on Python 3.12+.
+
+### Added
+
+- Dominance tests run for every ranking method: an alternative that is the best on every criterion has to be ranked first and one that is the worst on every criterion has to be ranked last, for the criteria types and for the reversed types.
+
 ## [1.2.2] — 2026
 
 ### Fixed
