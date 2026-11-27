@@ -544,9 +544,18 @@ def test_fMOORA():
     f_moora = fMOORA()
 
     calculated_result = f_moora(matrix, weights, types)
-    reference_result = np.array([0.0713, 0.1034, 0.0355, 0.1113])
+    steps = f_moora.intermediate_results
 
-    assert (calculated_result == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
+    # Table 4. The published weights sum to 0.999, so the weight of efficiency is 0.094 instead of 0.093, which
+    # changes the sums by up to 0.0015 and the indexes by up to 0.001.
+    reference_Sp = np.array([[0.133, 0.186, 0.234], [0.138, 0.191, 0.237], [0.095, 0.148, 0.202], [0.115, 0.168, 0.220]])
+    reference_Sm = np.array([[0.087, 0.115, 0.144], [0.058, 0.087, 0.115], [0.115, 0.144, 0.144], [0.029, 0.058, 0.087]])
+    np.testing.assert_allclose(steps['Profit sum (Sp)']['data'], reference_Sp, atol=0.002)
+    np.testing.assert_allclose(steps['Cost sum (Sm)']['data'], reference_Sm, atol=0.001)
+
+    reference_result = np.array([0.0713, 0.1034, 0.0355, 0.1113])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.001)
+    # A4 > A2 > A1 > A3
     assert (f_moora.rank() == [3, 2, 4, 1]).all()
 
 def test_fMOORA_keeps_sign_of_benefit_minus_cost():
