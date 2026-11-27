@@ -397,7 +397,25 @@ def test_fCOPRAS_zero_cost_sum():
 def test_fEDAS():
     """
         Test verifying correctness of the fuzzy EDAS method combined with Triangular Fuzzy Number
-        Reference value: Yılmaz, M., & Atan, T. (2021). Hospital site selection using fuzzy EDAS method: case study application for districts of Istanbul. Journal of Intelligent & Fuzzy Systems, (Preprint), 1-12.
+        Reference value: Yılmaz, M., & Atan, T. (2021). Hospital site selection using fuzzy EDAS method: case study application for districts of Istanbul. Journal of Intelligent & Fuzzy Systems, (Preprint), 1-12. https://doi.org/10.3233/JIFS-201757
+
+        Average decision matrix from Table 5, weights from Table 3, C21-C24 are cost criteria. The steps are
+        compared with Tables 5-8 (three decimals).
+
+        Feeding Tables 6 and 7 of the paper through Eqs. (20)-(24) reproduces Tables 8 and 9, but several cells of
+        Tables 5 and 6 contradict Eqs. (9) and (15)-(19), and the final ranking of the paper (A3 > A2 > A1) follows
+        from them. Following the equations gives A2 > A3 > A1. The cells corrected below are:
+        - Table 5: AV of C34 is (0.478, 0.667, 0.822); the paper prints 0.811 as the upper bound, which also changes
+          PDA of A1 and A2 and NDA of A3 on C34.
+        - Table 6: A2 and A3 have the same ratings on C22 and C23 (Table 4), but only A3 gets a positive distance.
+        - Tables 6 and 7: the ratings A3/C13, A2/C31 and A2/C41 equal the average, so k(x - av) = 0. The paper
+          counts (-0.179, 0, 0.179) both as a positive and as a negative distance; Eq. (9) allows at most one of
+          them. With the three-decimal values of Table 5, k(av - x) is about 1e-4 > 0, so only NDA is kept.
+        - Table 6: PDA of A2/C24 is printed as 0 although k(av - x) = 0.004 > 0.
+        - Table 6: the lower bound of A1/C41 is printed as -0.179 instead of -0.107; Table 8 uses -0.107.
+        - Table 6: the rows C43, C51 and C52 are misprinted for A2 and A3 (e.g. A2/C43 (-0.400, 0, 0)).
+        The final scores are therefore compared with a hand calculation of Eqs. (8)-(24).
+        Before this fix NSN (Eq. (23)) was not reordered after 1 - x and gave (u, m, l) TFNs.
     """
     matrix = np.array([
         [
@@ -447,9 +465,99 @@ def test_fEDAS():
     f_edas = fEDAS()
 
     calculated_result = f_edas(matrix, weights, types)
-    reference_result = np.array([0.212, 0.514, 0.746])
+    steps = f_edas.intermediate_results
 
-    assert (calculated_result == reference_result).all() or np.sum(calculated_result - reference_result) < 0.3
+    # Table 5, average solution (C34 corrected)
+    table_5_av = np.array([
+        (0.678, 0.844, 0.944),
+        (0.767, 0.922, 0.989),
+        (0.833, 0.967, 1.000),
+        (0.633, 0.822, 0.956),
+        (0.233, 0.411, 0.611),
+        (0.722, 0.889, 0.978),
+        (0.367, 0.567, 0.744),
+        (0.833, 0.967, 1.000),
+        (0.633, 0.800, 0.922),
+        (0.656, 0.822, 0.922),
+        (0.478, 0.667, 0.811),
+        (0.833, 0.967, 1.000),
+        (0.544, 0.744, 0.911),
+        (0.678, 0.856, 0.967),
+        (0.811, 0.956, 1.000),
+        (0.722, 0.889, 0.978),
+        (0.678, 0.867, 0.978)
+    ])
+    table_5_av[10, 2] = 0.822
+    np.testing.assert_allclose(
+        steps['Average decision matrix (AV)']['data'], table_5_av, atol=0.0011)
+
+    # Tables 6 and 7: rows are criteria, columns are A1..A3
+    table_6 = np.array([
+        [(0.000, 0.000, 0.000), (-0.216, 0.068, 0.351), (-0.216, 0.108, 0.392)],
+        [(0.000, 0.000, 0.000), (-0.249, 0.012, 0.261), (-0.174, 0.050, 0.261)],
+        [(0.000, 0.000, 0.000), (-0.107, 0.036, 0.179), (-0.179, 0.000, 0.179)],
+        [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (-0.373, 0.069, 0.484)],
+        [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (-0.796, 0.106, 0.982)],
+        [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (-0.283, 0.026, 0.322)],
+        [(-0.596, 0.119, 0.795), (0.000, 0.000, 0.000), (0.000, 0.000, 0.000)],
+        [(0.000, 0.000, 0.000), (-0.179, 0.000, 0.179), (-0.107, 0.036, 0.179)],
+        [(-0.368, 0.000, 0.382), (0.000, 0.000, 0.000), (-0.283, 0.085, 0.425)],
+        [(0.000, 0.000, 0.000), (-0.194, 0.097, 0.389), (0.000, 0.000, 0.000)],
+        [(-0.477, 0.000, 0.494), (-0.477, 0.051, 0.545), (0.000, 0.000, 0.000)],
+        [(-0.179, 0.036, 0.179), (-0.179, 0.000, 0.179), (0.000, 0.000, 0.000)],
+        [(0.000, 0.000, 0.000), (-0.379, 0.121, 0.576), (0.000, 0.000, 0.000)],
+        [(-0.320, 0.013, 0.347), (-0.400, 0.000, 0.000), (0.000, 0.013, 0.347)],
+        [(-0.181, 0.012, 0.205), (-0.253, 0.000, 0.000), (0.000, 0.012, 0.205)],
+        [(0.000, 0.000, 0.000), (-0.322, 0.000, 0.000), (0.000, 0.052, 0.322)],
+        [(-0.330, 0.000, 0.344), (-0.330, 0.040, 0.383), (0.000, 0.000, 0.000)]
+    ]).transpose(1, 0, 2)
+    table_7 = np.array([
+        [(-0.230, 0.176, 0.541), (0.000, 0.000, 0.000), (0.000, 0.000, 0.000)],
+        [(-0.224, 0.062, 0.324), (0.000, 0.000, 0.000), (0.000, 0.000, 0.000)],
+        [(-0.179, 0.036, 0.250), (0.000, 0.000, 0.000), (-0.179, 0.000, 0.179)],
+        [(-0.318, 0.055, 0.415), (-0.401, 0.014, 0.415), (0.000, 0.000, 0.000)],
+        [(-0.743, 0.212, 1.115), (0.000, 0.000, 0.000), (0.000, 0.000, 0.000)],
+        [(-0.245, 0.052, 0.322), (0.000, 0.000, 0.000), (0.000, 0.000, 0.000)],
+        [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (-0.556, 0.119, 0.775)],
+        [(-0.179, 0.036, 0.250), (-0.179, 0.000, 0.179), (0.000, 0.000, 0.000)],
+        [(0.000, 0.000, 0.000), (-0.297, 0.085, 0.453), (0.000, 0.000, 0.000)],
+        [(-0.306, 0.069, 0.444), (0.000, 0.000, 0.000), (-0.306, 0.028, 0.361)],
+        [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (-0.494, 0.051, 0.580)],
+        [(0.000, 0.000, 0.000), (-0.179, 0.000, 0.179), (-0.179, 0.036, 0.250)],
+        [(-0.439, 0.061, 0.561), (0.000, 0.000, 0.000), (-0.485, 0.061, 0.561)],
+        [(0.000, 0.000, 0.000), (-0.347, 0.027, 0.400), (0.000, 0.000, 0.000)],
+        [(0.000, 0.000, 0.000), (-0.205, 0.024, 0.253), (0.000, 0.000, 0.000)],
+        [(-0.283, 0.026, 0.322), (-0.283, 0.026, 0.322), (0.000, 0.000, 0.000)],
+        [(0.000, 0.000, 0.000), (0.000, 0.000, 0.000), (-0.344, 0.040, 0.410)]
+    ]).transpose(1, 0, 2)
+    C13, C22, C23, C24, C31, C34, C41, C43, C51, C52 = 2, 4, 5, 6, 7, 10, 11, 13, 14, 15
+    pda = np.asarray(steps['Positive Distance from Average (PDA)']['data'], dtype=float)
+    nda = np.asarray(steps['Negative Distance from Average (NDA)']['data'], dtype=float)
+    pda_cells = [(0, C34), (1, C34), (1, C22), (1, C23), (1, C24), (2, C13), (1, C31), (1, C41), (0, C41),
+                 (1, C43), (2, C43), (1, C51), (2, C51), (1, C52), (2, C52)]
+    nda_cells = [(2, C34)]
+    for cells, table, calculated in ((pda_cells, table_6, pda), (nda_cells, table_7, nda)):
+        mask = np.ones(table.shape[:2], dtype=bool)
+        for cell in cells:
+            mask[cell] = False
+        np.testing.assert_allclose(calculated[mask], table[mask], atol=0.0015)
+
+    np.testing.assert_allclose(pda[1, C22], pda[2, C22])
+    np.testing.assert_allclose(pda[1, C23], pda[2, C23])
+    np.testing.assert_allclose(pda[0, C41], [-0.107, 0.036, 0.179], atol=0.0015)
+    for i, j in ((2, C13), (1, C31), (1, C41)):
+        np.testing.assert_allclose(pda[i, j], 0)
+
+    # Table 8, SN (C34 of A3 differs, see above)
+    np.testing.assert_allclose(steps['Weighted negative distances (SN)']['data'], [
+        (-2.285, 0.699, 4.458), (-1.363, 0.151, 2.160), (-1.527, 0.241, 2.747)], atol=0.014)
+
+    # Hand calculation of Eqs. (20)-(24)
+    np.testing.assert_allclose(steps['Weighted positive distances (SP)']['data'], [
+        (-1.3362, 0.1168, 2.3819), (-2.2659, 0.4832, 4.3292), (-2.0959, 0.4897, 3.8369)], atol=5e-5)
+    np.testing.assert_allclose(steps['Fuzzy appraisal scores']['data'], [
+        (-2.6160, 0.2041, 3.0966), (-1.9641, 0.7061, 3.7624), (-2.1764, 0.6625, 3.5570)], atol=5e-5)
+    np.testing.assert_allclose(calculated_result, [0.2283, 0.8348, 0.6810], atol=5e-5)
     assert (f_edas.rank() == [3, 1, 2]).all()
 
 def test_fERVD():

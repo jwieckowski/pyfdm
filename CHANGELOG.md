@@ -26,10 +26,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `fARAS` used the largest value as the optimal alternative for cost criteria too; it now uses the smallest lower bound for cost criteria (Eq. (3) of Fu et al., 2021).
 - `max_normalization` divided each TFN component by its own maximum and did not reorder the complement for cost criteria, so cost criteria gave `(u, m, l)` values. It now divides by the largest upper bound of the criterion and returns `(1 - u/c, 1 - m/c, 1 - l/c)` for cost criteria. This changes the scores of `fCODAS` (the ranking of its test example is unchanged).
 - `fCOPRAS` divided the TFNs of Eq. (13) component by component, which gave relative significances with `l > u`, and the centre of area subtracted `m - u` instead of adding `m - l`. Eq. (13) now uses TFN arithmetic and Eq. (14) is `(l + m + u) / 3`, which reproduces Tables 8 and 9 of Narang et al. (2021). A zero sum of the weighted cost criteria raises an error naming the alternative instead of returning 0. The defuzzified Q is logged as an intermediate result; the returned score is still Q / max(Q).
+- `fEDAS` did not reorder the normalized negative distances after `1 - x` (Eq. (23)), which gave `(u, m, l)` TFNs. The crisp scores do not change. The fuzzy appraisal scores are logged as an intermediate result.
 
 ### Changed
 
-- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
+- The tests of `fARAS`, `fCODAS`, `fCOPRAS`, `fEDAS`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
 
 ### Added
 
