@@ -1422,6 +1422,11 @@ def test_fTOPSIS():
     """
         Test verifying correctness of the fuzzy TOPSIS method combined with Triangular Fuzzy Number
         Reference value: Chen, C. T. (2000). Extensions of the TOPSIS for group decision-making under fuzzy environment. Fuzzy sets and systems, 114(1), 1-9.
+
+        Fuzzy decision matrix and weights from Table 5, all criteria are benefit criteria. The steps are compared
+        with Tables 6-8 (two decimals). Table 8 gives d* = 2.10 for A1 and 1.24 for A2, but the vertex distances of
+        Table 7 to (1, 1, 1) sum to 1.94 and 1.26 (e.g. A1: 0.380 + 0.366 + 0.366 + 0.145 + 0.682); hence
+        CC1 = 3.45 / (1.94 + 3.45) = 0.64 instead of 0.62. The ranking A2 > A3 > A1 does not change.
     """
 
     matrix = np.array([
@@ -1438,9 +1443,30 @@ def test_fTOPSIS():
     f_topsis = fTOPSIS()
 
     calculated_result = f_topsis(matrix, weights, types)
-    reference_result = np.array([0.62, 0.77, 0.71])
+    steps = f_topsis.intermediate_results
 
-    assert (np.round(calculated_result.astype(float), 2) == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
+    table_6 = np.array([
+        [(0.59, 0.79, 0.96), (0.5, 0.7, 0.9), (0.57, 0.77, 0.9), (0.83, 0.97, 1), (0.3, 0.5, 0.7)],
+        [(0.65, 0.86, 1), (0.9, 1, 1), (0.83, 0.97, 1), (0.9, 1, 1), (0.7, 0.9, 1)],
+        [(0.65, 0.82, 0.93), (0.7, 0.9, 1), (0.7, 0.9, 1), (0.7, 0.9, 1), (0.63, 0.83, 0.97)],
+    ])
+    table_7 = np.array([
+        [(0.41, 0.71, 0.96), (0.45, 0.7, 0.9), (0.44, 0.72, 0.9), (0.75, 0.97, 1), (0.13, 0.32, 0.58)],
+        [(0.46, 0.77, 1), (0.81, 1, 1), (0.64, 0.9, 1), (0.81, 1, 1), (0.3, 0.57, 0.83)],
+        [(0.46, 0.74, 0.93), (0.63, 0.9, 1), (0.54, 0.84, 1), (0.63, 0.9, 1), (0.27, 0.52, 0.81)],
+    ])
+    np.testing.assert_allclose(steps['Normalized fuzzy decision matrix']['data'], table_6, atol=0.0051)
+    # Table 7 multiplies the rounded Table 6, e.g. 0.65 * 0.7 = 0.455 -> 0.46 for A2/C1
+    np.testing.assert_allclose(steps['Weighted normalized matrix']['data'], table_7, atol=0.006)
+    np.testing.assert_allclose(steps['Fuzzy Positive Ideal Solution (FPIS)']['data'], np.ones((5, 3)))
+    np.testing.assert_allclose(steps['Fuzzy Negative Ideal Solution (FNIS)']['data'], np.zeros((5, 3)))
+
+    # Table 8 (d* of A1 and A2 corrected, see above)
+    np.testing.assert_allclose(steps['Distance to FPIS']['data'], [1.94, 1.26, 1.59], atol=0.005)
+    np.testing.assert_allclose(steps['Distance to FNIS']['data'], [3.45, 4.13, 3.85], atol=0.011)
+
+    reference_result = np.array([0.64, 0.77, 0.71])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.005)
     assert (f_topsis.rank() == [3, 1, 2]).all()
 
 def test_fVIKOR():
