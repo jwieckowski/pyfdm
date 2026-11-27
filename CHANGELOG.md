@@ -17,7 +17,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `fWSM` and `fWPM` raise `ValueError` for cost criteria without normalization instead of treating them as benefit criteria.
 - Documentation of the scores returned by `fWSM`, `fWPM` and `fWASPAS`: higher scores are better.
 - `SyntaxWarning` about the invalid escape sequence `\m` when importing `pyfdm.graphs` on Python 3.12+.
-- `fAROMAN` follows Čubranić-Dobrodolac et al. (2023): normalization No. 1 is the same for both criteria types, normalization No. 2 divides by the fuzzy norm, the aggregated normalization is not halved, `lambda` is the share of the weights of the cost criteria and `A - L` is a fuzzy subtraction. The published example (Tables 12, 16 and 17) is now reproduced.
+- `fAROMAN` follows Čubranić-Dobrodolac et al. (2023): normalization No. 1 is the same for both criteria types, normalization No. 2 divides by the fuzzy norm, `lambda` is the share of the weights of the cost criteria and `A - L` is a fuzzy subtraction. The example of Gottwald et al. (2024) is now reproduced (Tables 8-10 and 13-15).
 - `fCOCOSO` no longer halves the final score (Eq. 28 of Ulutaş et al., 2021); the ranking is unchanged.
 - `fERVD` decides from the modal values whether a TFN is a gain or a loss, so a TFN that straddles the reference point gives a valid TFN.
 

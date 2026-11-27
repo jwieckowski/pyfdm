@@ -250,11 +250,11 @@ class fAROMAN(BaseFuzzyMethod):
             'Normalization No. 2, division of each TFN by the fuzzy norm of its criterion'
         )
 
-        # Eq. (26) divides the aggregated normalization by 2, but Tables 14-17 of
-        # Čubranić-Dobrodolac et al. (2023) are obtained without it; the tables are
-        # followed so that the published example is reproduced.
+        # Eq. (26): averaged aggregated normalization, divided by 2. Tables 14-17 of
+        # Čubranić-Dobrodolac et al. (2023) omit the division, while the tables of
+        # Gottwald et al. (2024) and the crisp AROMAN include it.
         try:
-            agg_matrix = beta * n1_matrix + (1 - beta) * n2_matrix
+            agg_matrix = (beta * n1_matrix + (1 - beta) * n2_matrix) / 2
         except Exception as e:
             raise RuntimeError(f"Failed to aggregate normalized matrices: {e}") from e
 
