@@ -79,7 +79,10 @@ def test_max_normalization():
     """
         Test verifying correctness of the max normalization formula.
         Formula: Panchal, D., Chatterjee, P., Shukla, R. K., Choudhury, T., & Tamosaitiene, J. (2017). Integrated Fuzzy AHP-Codas Framework for Maintenance Decision in Urea Fertilizer Industry. Economic Computation & Economic Cybernetics Studies & Research, 51(3).
-        Reference value: Self-calculated empirical verification
+        Reference value: hand calculation. Eq. (10) divides by the crisp maximum max_i xi(x_ij), with xi not defined
+        in the paper, and its Table 11 cannot be reproduced (it gives the normalized TFN (0.22, 0.97, 0.94)). The
+        largest upper bound is used, so the values are TFNs in [0, 1]. Before this fix each component was divided by
+        its own maximum and the complement of the cost criteria was not reordered, which gave (u, m, l) TFNs.
     """
     matrix = np.array([
         [[3, 5, 7], [1, 4, 5], [2, 6, 8]],
@@ -90,10 +93,13 @@ def test_max_normalization():
     types = np.array([1, -1, 1])
 
     calculated_value = norms.max_normalization(matrix, types)
-    reference_value = np.array([1, 1, 1])   
+    reference_value = np.array([
+        [[3 / 7, 5 / 7, 1], [1 / 6, 2 / 6, 5 / 6], [2 / 9, 6 / 9, 8 / 9]],
+        [[1 / 7, 2 / 7, 6 / 7], [1 / 6, 2 / 6, 3 / 6], [6 / 9, 8 / 9, 1]],
+        [[1 / 7, 1 / 7, 4 / 7], [0, 3 / 6, 4 / 6], [6 / 9, 7 / 9, 8 / 9]],
+    ])
 
-    assert (np.round(calculated_value[0, 0].astype(float), 2)
-            == reference_value).all()
+    np.testing.assert_allclose(calculated_value, reference_value)
 
 
 def test_linear_normalization():

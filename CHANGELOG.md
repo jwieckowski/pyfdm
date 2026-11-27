@@ -24,10 +24,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `fCOCOSO` raises an error naming an alternative with the worst value on every criterion, for which the fb strategy divides by zero, instead of returning NaN scores.
 - `sum_normalization` divided each criterion by the column sums of the criteria in reversed order (c1 by the sums of the last criterion), and for cost criteria it took `1/x` as `(1/l, 1/m, 1/u)`, which is not a TFN. It now computes `(l / sum(u), m / sum(m), u / sum(l))` per criterion and `1/x = (1/u, 1/m, 1/l)`, and reproduces Table 9 of Fu et al. (2021). This changes the scores of `fARAS`.
 - `fARAS` used the largest value as the optimal alternative for cost criteria too; it now uses the smallest lower bound for cost criteria (Eq. (3) of Fu et al., 2021).
+- `max_normalization` divided each TFN component by its own maximum and did not reorder the complement for cost criteria, so cost criteria gave `(u, m, l)` values. It now divides by the largest upper bound of the criterion and returns `(1 - u/c, 1 - m/c, 1 - l/c)` for cost criteria. This changes the scores of `fCODAS` (the ranking of its test example is unchanged).
 
 ### Changed
 
-- The tests of `fARAS`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
+- The tests of `fARAS`, `fCODAS`, `max_normalization`, `sum_normalization`, `fAROMAN`, `fCOCOSO`, `fERVD`, `fMAIRCA`, `fMOORA`, `fRIM`, `fSPOTIS`, `fWPM` and `fWSM` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
 
 ### Added
 

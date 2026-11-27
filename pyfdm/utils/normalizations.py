@@ -83,9 +83,11 @@ def max_normalization(
     Normalize a Triangular Fuzzy Number decision matrix using maximum
     normalization.
 
-    For benefit criteria, each fuzzy value is divided by the maximum value
-    observed among alternatives. For cost criteria, the normalized value is
-    obtained by applying a complement transformation.
+    Each criterion is divided by the largest upper bound among the
+    alternatives, ``c = max_i u_ij``, so the values stay TFNs in [0, 1]:
+    ``(l/c, m/c, u/c)`` for benefit criteria and the complement
+    ``(1 - u/c, 1 - m/c, 1 - l/c)`` for cost criteria (Panchal et al.,
+    2017, Eq. (10), with the crisp maximum taken as the upper bound).
 
     Parameters
     ----------
@@ -118,13 +120,14 @@ def max_normalization(
     try:
         nmatrix = np.zeros(matrix.shape)
 
+        c = np.max(matrix[..., 2], axis=0)[:, None]
+
         if 1 in types:
-            nmatrix[:, types == 1] = matrix[:, types == 1] / \
-                np.max(matrix[:, types == 1], axis=0)
+            nmatrix[:, types == 1] = matrix[:, types == 1] / c[types == 1]
 
         if -1 in types:
             nmatrix[:, types == -1] = 1 - \
-                (matrix[:, types == -1] / np.max(matrix[:, types == -1], axis=0))
+                (matrix[:, types == -1] / c[types == -1])[..., ::-1]
 
         return nmatrix.astype(float)
 

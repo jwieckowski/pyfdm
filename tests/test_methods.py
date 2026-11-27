@@ -275,8 +275,16 @@ def test_fCOCOSO_rejects_alternative_worst_on_every_criterion():
 def test_fCODAS():
     """
         Test verifying correctness of the fuzzy CODAS method combined with Triangular Fuzzy Number
+        Method: Panchal, D., Chatterjee, P., Shukla, R. K., Choudhury, T., & Tamosaitiene, J. (2017). Integrated Fuzzy AHP-Codas Framework for Maintenance Decision in Urea Fertilizer Industry. Economic Computation & Economic Cybernetics Studies & Research, 51(3).
         Decision matrix: Narang, M., Joshi, M. C., & Pal, A. K. (2021). A hybrid fuzzy COPRAS-base-criterion method for multi-criteria decision making. Soft Computing, 25(13), 8391-8399.
-        Reference value: Self-calculated empirical verification
+        Reference value: hand calculation with Eqs. (10)-(20) of Panchal et al. (2017), tau = 0.02 as in the paper.
+        The paper prints only some columns of its decision matrices (Tables 9-13), so its example cannot be
+        reproduced. Eq. (19) prints 1 in both branches of the threshold function; 0 for |x| < tau is used, as in
+        Keshavarz Ghorabaee et al. (2017).
+
+        Normalization (max upper bound c_j: 9, 9, 9): C1 is a cost criterion, e.g. A1 (3, 4, 5) -> (1 - 5/9,
+        1 - 4/9, 1 - 3/9). NS is the componentwise minimum of the weighted matrix: C1 (0, 0, 1/9) * 0.394 from A4 (8, 9, 9),
+        C2 (2, 3, 4) * 0.084 / 9 and C3 (1, 2, 3) * 0.522 / 9.
     """
 
     matrix = np.array([
@@ -292,9 +300,20 @@ def test_fCODAS():
     f_codas = fCODAS()
 
     calculated_result = f_codas(matrix, weights, types)
-    reference_result = np.array([8.65, -4.15, -0.72, -5.06, 1.28])
+    steps = f_codas.intermediate_results
 
-    assert (np.round(calculated_result.astype(float), 2) == reference_result).all()
+    np.testing.assert_allclose(
+        steps['Fuzzy Negative Solution (NS)']['data'],
+        [np.array([0, 0, 1]) * 0.394 / 9, np.array([2, 3, 4]) * 0.084 / 9, np.array([1, 2, 3]) * 0.522 / 9], atol=1e-12)
+    np.testing.assert_allclose(
+        steps['D1 distances (Euclidean)']['data'],
+        [1.0594, 0.1637, 0.4063, 0.1005, 0.5446], atol=5e-5)
+    np.testing.assert_allclose(
+        steps['D2 distances (Hamming)']['data'],
+        [1.8289, 0.2749, 0.6982, 0.1740, 0.9236], atol=5e-5)
+
+    reference_result = np.array([8.2675, -3.9811, -0.6515, -4.8016, 1.1668])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=5e-5)
     assert (f_codas.rank() == [1, 4, 3, 5, 2]).all()
 
 def test_fCOPRAS():
