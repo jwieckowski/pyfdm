@@ -264,14 +264,18 @@ def vector_normalization(
     Normalize a Triangular Fuzzy Number decision matrix using vector
     normalization.
 
-    Each TFN component is normalized independently for every criterion:
+    Every TFN component is divided by the same norm of the criterion,
+    taken over all alternatives and all three components (Karande and
+    Chakraborty, 2012):
 
     .. math::
         r_{ij}^{k} =
         \\frac{x_{ij}^{k}}
-        {\\sqrt{\\sum_i (x_{ij}^{k})^2}}
+        {\\sqrt{\\sum_i \\sum_{k'} (x_{ij}^{k'})^2}}
 
-    where ``k`` denotes the TFN component (lower, modal, upper).
+    where ``k`` denotes the TFN component (lower, modal, upper). For crisp
+    values given as ``(x, x, x)`` this is the crisp vector normalization
+    divided by ``sqrt(3)``; ``sqrt_normalization`` gives the crisp one.
 
     Parameters
     ----------
@@ -373,7 +377,10 @@ def sqrt_normalization(
     .. math::
         r_{ij}^{k} =
         \\frac{x_{ij}^{k}}
-        {\\sqrt{\\frac{1}{3}\\sum_i(x_{ij}^{k})^2}}
+        {\\sqrt{\\frac{1}{3}\\sum_i \\sum_{k'} (x_{ij}^{k'})^2}}
+
+    For crisp values given as ``(x, x, x)`` this equals the crisp vector
+    normalization ``x / sqrt(sum_i x^2)``.
 
     Parameters
     ----------
