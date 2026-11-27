@@ -1473,6 +1473,11 @@ def test_fVIKOR():
     """
         Test verifying correctness of the fuzzy VIKOR method combined with Triangular Fuzzy Number
         Reference value: Opricovic, S. (2007). A fuzzy compromise solution for multicriteria problems. International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems, 15(03), 363-380.
+
+        Performance matrix from Table 1, v = 0.5625. The fuzzy and crisp S, R and Q are compared with Table 2 for the
+        weights (1, 1.5, 4) and (1, 1, 1), and with Table 5 for the new weights of Table 4; the rankings with
+        Tables 3 and 6. Table 2 prints R^r of A4 as 3.273; 4 * (4200 - 2914) / (4500 - 2914) = 3.243, which its
+        crisp R = 1.487 also uses. S^l of A3 is 1.046 there and 1.048 here; the crisp S agrees.
     """
 
     types = np.array([1, -1, 1, 1, -1, -1, -1, 1])
@@ -1502,20 +1507,129 @@ def test_fVIKOR():
     f_vikor = fVIKOR()
 
     calculated_result = f_vikor(matrix, weights, types, v=0.5625)
+    steps = f_vikor.intermediate_results
+
+    # Table 2, rows l, m, r
+    np.testing.assert_allclose(np.asarray(steps['Utility measure (S)']['data']).T, [
+        [3.955, 3.956, 1.046, 2.105, 1.031, 1.425],
+        [5.919, 5.635, 2.553, 3.337, 2.450, 3.225],
+        [14.372, 13.087, 10.581, 7.977, 8.308, 11.112]], atol=0.0025)  # S^l of A3: 1.048 here
+    np.testing.assert_allclose(np.asarray(steps['Regret measure (R)']['data']).T, [
+        [0.678, 1.0, 0.517, 0.732, 0.273, 0.818],
+        [1.174, 1.0, 0.952, 0.987, 0.697, 1.309],
+        [4.0, 2.868, 4.0, 3.243, 2.545, 4.0]], atol=0.0011)
+    np.testing.assert_allclose(np.asarray(steps['Compromise measure (Q)']['data']).T, [
+        [-0.389, -0.351, -0.530, -0.460, -0.560, -0.479],
+        [0.202, 0.170, 0.034, 0.071, 0.0, 0.105],
+        [1.0, 0.813, 0.840, 0.642, 0.574, 0.863]], atol=0.0011)
     reference_result = np.array([
         [7.542, 7.078, 4.184, 4.189, 3.560, 4.747],
         [1.756, 1.467, 1.605, 1.487, 1.053, 1.859],
         [0.254, 0.200, 0.095, 0.081, 0.003, 0.148]
     ])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.0006)
 
-    assert (np.round(calculated_result[0], 3) == reference_result[0]).all()
-    assert (np.round(calculated_result[1], 3) == reference_result[1]).all()
-    assert (np.round(calculated_result[2], 3) == reference_result[2]).all()
-
+    # Table 3
     ranks = f_vikor.rank()
     assert (ranks[0] == [6, 5, 2, 3, 1, 4]).all()
     assert (ranks[1] == [5, 2, 4, 3, 1, 6]).all()
     assert (ranks[2] == [6, 5, 3, 2, 1, 4]).all()
+
+    # Tables 4-6: new weights
+    new_weights = np.repeat(np.array([1.470, 2.0, 2.030, 1.387, 1.362, 0.734, 1.362, 0.416])[:, None], 3, axis=1)
+    f_vikor = fVIKOR()
+    calculated_result = f_vikor(matrix, new_weights, types, v=0.5625)
+    steps = f_vikor.intermediate_results
+    np.testing.assert_allclose(np.asarray(steps['Utility measure (S)']['data']).T, [
+        [4.744, 4.100, 1.896, 2.485, 1.440, 2.252],
+        [6.119, 5.886, 2.930, 3.753, 2.671, 3.390],
+        [7.442, 7.836, 4.617, 5.026, 3.873, 4.489]], atol=0.0021)
+    np.testing.assert_allclose(np.asarray(steps['Regret measure (R)']['data']).T, [
+        [0.923, 1.362, 1.035, 1.082, 0.378, 1.135],
+        [1.344, 1.362, 1.269, 1.316, 0.644, 1.211],
+        [2.030, 1.412, 2.000, 1.622, 0.883, 1.412]], atol=0.0011)
+    np.testing.assert_allclose(np.asarray(steps['Compromise measure (Q)']['data']).T, [
+        [0.087, 0.147, -0.134, -0.069, -0.348, -0.076],
+        [0.489, 0.473, 0.188, 0.273, 0.0, 0.213],
+        [0.965, 0.836, 0.709, 0.645, 0.348, 0.542]], atol=0.0011)
+    np.testing.assert_allclose(calculated_result, [
+        [6.106, 5.927, 3.093, 3.754, 2.664, 3.380],
+        [1.411, 1.375, 1.393, 1.334, 0.637, 1.242],
+        [0.507, 0.482, 0.238, 0.280, 0.0, 0.223]], atol=0.0011)
+    ranks = f_vikor.rank()
+    assert (ranks[0] == [6, 5, 2, 4, 1, 3]).all()
+    assert (ranks[1] == [6, 4, 5, 3, 1, 2]).all()
+    assert (ranks[2] == [6, 5, 3, 4, 1, 2]).all()
+
+
+def test_fVIKOR_mlava():
+    """
+        Test verifying correctness of the fuzzy VIKOR method combined with Triangular Fuzzy Number
+        Reference value: Opricovic, S. (2011). Fuzzy VIKOR with an application to water resources planning. Expert Systems with Applications, 38(10), 12983-12990.
+
+        Performance matrix from Table 1 (f1, f3 and f4 minimized), v = 0.625. Weights (1, 1, 1) give Tables 2 and 3,
+        the new weights of Table 4 give Tables 5 and 6. A1 and A2 have the same R = 1 in Table 2; Table 3 lists A1
+        before A2, here both share rank 5.5. The minus signs of Q^l are lost in the text layer of the PDF, so
+        only the absolute values of Q^l are taken from the paper.
+    """
+    matrix = np.stack([
+        [[38, 40.01, 48], [20, 21.06, 24], [24.58, 25.87, 29.75], [44.54, 46.89, 56.27], [33.33, 33.33, 43.33],
+         [33.86, 33.86, 42.32]],
+        [[3.26, 4.08, 4.08], [2.57, 2.87, 2.87], [2.82, 2.97, 2.97], [2.46, 2.73, 2.73], [2.25, 2.50, 2.62],
+         [2.47, 2.74, 2.85]],
+        [[43, 47, 48], [6, 6, 6], [38, 42, 50], [60, 62, 68], [6, 6, 6], [6, 6, 6]],
+        [[10] * 3, [10] * 3, [1] * 3, [0] * 3, [2] * 3, [3] * 3],
+    ], axis=1).astype(float)
+    types = np.array([-1, 1, -1, -1])
+
+    f_vikor = fVIKOR()
+    calculated_result = f_vikor(matrix, np.ones((4, 3)), types, v=0.625)
+    steps = f_vikor.intermediate_results
+    np.testing.assert_allclose(np.asarray(steps['Utility measure (S)']['data']).T, [
+        [1.535, 1.103, 0.791, 1.727, 0.807, 0.796],
+        [2.184, 1.661, 1.420, 2.353, 1.402, 1.385],
+        [2.897, 1.935, 1.767, 2.885, 1.843, 1.795]], atol=0.0011)
+    np.testing.assert_allclose(np.asarray(steps['Regret measure (R)']['data']).T, [
+        [1.0, 1.0, 0.516, 0.871, 0.350, 0.300],
+        [1.0, 1.0, 0.607, 0.903, 0.863, 0.732],
+        [1.0, 1.0, 0.710, 1.0, 1.0, 0.880]], atol=0.0011)
+    np.testing.assert_allclose(np.asarray(steps['Compromise measure (Q)']['data']).T, [
+        [0.087, -0.041, -0.393, 0.075, -0.478, -0.508],
+        [0.448, 0.293, 0.010, 0.446, 0.142, 0.067],
+        [1.0, 0.715, 0.509, 0.996, 0.687, 0.609]], atol=0.0011)
+    np.testing.assert_allclose(calculated_result, [
+        [2.200, 1.590, 1.349, 2.330, 1.363, 1.340],
+        [1.0, 1.0, 0.610, 0.919, 0.769, 0.661],
+        [0.495, 0.315, 0.034, 0.491, 0.124, 0.059]], atol=0.0011)
+    ranks = f_vikor.rank()
+    assert (ranks[0] == [5, 4, 2, 6, 3, 1]).all()
+    assert (ranks[1] == [5.5, 5.5, 1, 4, 3, 2]).all()
+    assert (ranks[2] == [6, 4, 1, 5, 3, 2]).all()
+
+    new_weights = np.repeat(np.array([1.0, 0.757, 0.342, 0.551])[:, None], 3, axis=1)
+    f_vikor = fVIKOR()
+    calculated_result = f_vikor(matrix, new_weights, types, v=0.625)
+    steps = f_vikor.intermediate_results
+    np.testing.assert_allclose(np.asarray(steps['Utility measure (S)']['data']).T, [
+        [0.802, 0.602, 0.368, 1.083, 0.632, 0.607],
+        [1.300, 1.052, 0.845, 1.579, 1.102, 1.073],
+        [1.894, 1.286, 1.088, 2.012, 1.510, 1.447]], atol=0.0011)
+    np.testing.assert_allclose(np.asarray(steps['Regret measure (R)']['data']).T, [
+        [0.551, 0.551, 0.176, 0.566, 0.265, 0.272],
+        [0.551, 0.551, 0.459, 0.712, 0.653, 0.554],
+        [0.772, 0.624, 0.521, 1.000, 0.757, 0.666]], atol=0.0011)
+    np.testing.assert_allclose(np.asarray(steps['Compromise measure (Q)']['data']).T, [
+        [-0.095, -0.171, -0.431, 0.019, -0.290, -0.296],
+        [0.215, 0.121, 0.0, 0.394, 0.186, 0.130],
+        [0.851, 0.553, 0.431, 1.000, 0.699, 0.633]], atol=0.0011)
+    np.testing.assert_allclose(calculated_result, [
+        [1.324, 0.998, 0.786, 1.563, 1.087, 1.050],
+        [0.607, 0.570, 0.404, 0.748, 0.582, 0.512],
+        [0.297, 0.156, 0.0, 0.452, 0.195, 0.149]], atol=0.0011)
+    ranks = f_vikor.rank()
+    assert (ranks[0] == [5, 2, 1, 6, 4, 3]).all()
+    assert (ranks[1] == [5, 3, 1, 6, 4, 2]).all()
+    assert (ranks[2] == [5, 3, 1, 6, 4, 2]).all()
 
 def test_fWPASPAS():
     """
