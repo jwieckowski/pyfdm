@@ -272,6 +272,70 @@ def test_fERVD():
     assert (f_ervd.rank() == [6, 4, 7, 3, 1, 2, 5]).all()
 
 
+def test_fERVD_value_matrix():
+    """
+        Test verifying the value function of the fuzzy ERVD method against the worked example of
+        Shojaeimehr, S., & Rahmani, D. (2022). Risk management of photovoltaic power plants using a novel fuzzy multi-criteria decision-making method based on prospect theory: A sustainable development approach. Energy Conversion and Management: X, 16, 100293.
+
+        Decision matrix from Table 6 and the weights and reference points of Section 4, alpha = 0.88, lambda = 2.25
+        (the text says 0.25, but Table 8 is computed with 2.25). Table 8 is obtained with the reference point
+        (4, 5, 6) for C3 instead of the (5, 6.5, 8) given in the text, and its entries 0.97 in column C2 are 0.097. The
+        separations S+ and S- and the relative closeness of the paper cannot be reproduced from its own Table 8 (e.g. its
+        relative closeness of A2, 0.077, does not follow from its S+ and S- with Eq. 19), so only the value matrix and the
+        ideal solutions are compared.
+    """
+
+    matrix = np.array([
+        [[5, 6.5, 8], [5, 6.5, 8], [5, 6.5, 8], [4, 5, 6], [4, 5, 6], [5, 6.5, 8]],
+        [[7, 8, 9], [5, 6.5, 8], [7, 8, 9], [4, 5, 6], [5, 6.5, 8], [4, 5, 6]],
+        [[5, 6.5, 8], [7, 8, 9], [8, 10, 10], [4, 5, 6], [2, 3.5, 5], [5, 6.5, 8]],
+        [[7, 8, 9], [5, 6.5, 8], [5, 6.5, 8], [5, 6.5, 8], [5, 6.5, 8], [5, 6.5, 8]],
+        [[8, 10, 10], [8, 10, 10], [8, 10, 10], [7, 8, 9], [7, 8, 9], [4, 5, 6]],
+        [[8, 10, 10], [5, 6.5, 8], [8, 10, 10], [7, 8, 9], [7, 8, 9], [4, 5, 6]],
+        [[7, 8, 9], [4, 5, 6], [8, 10, 10], [5, 6.5, 8], [4, 5, 6], [2, 3.5, 5]],
+    ], dtype=float)
+    weights = np.array([[0.7, 0.8, 0.9], [0.5, 0.65, 0.8], [0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.4, 0.5, 0.6], [0.2, 0.35, 0.5]])
+    reference_point = np.array([[4, 5, 6], [4, 5, 6], [4, 5, 6], [5, 6.5, 8], [4, 5, 6], [4, 5, 6]], dtype=float)
+    types = np.ones(6, dtype=int)
+
+    f_ervd = fERVD()
+    f_ervd(matrix, weights, types, ref_point=reference_point, _alpha=0.88, _lambda=2.25, d=0.4)
+    steps = f_ervd.intermediate_results
+
+    table_8 = np.array([
+        [[0.136, 0.155, 0.175], [0.097, 0.126, 0.155], [0.019, 0.039, 0.058], [-0.287, -0.239, -0.192], [0, 0, 0], [0.047, 0.083, 0.118]],
+        [[0.242, 0.277, 0.311], [0.097, 0.126, 0.155], [0.035, 0.069, 0.104], [-0.287, -0.239, -0.192], [0.085, 0.106, 0.128], [0, 0, 0]],
+        [[0.136, 0.155, 0.175], [0.173, 0.225, 0.277], [0.048, 0.096, 0.144], [-0.287, -0.239, -0.192], [-0.287, -0.239, -0.192], [0.047, 0.083, 0.118]],
+        [[0.242, 0.277, 0.311], [0.097, 0.126, 0.155], [0.019, 0.039, 0.058], [0, 0, 0], [0.085, 0.106, 0.128], [0.047, 0.083, 0.118]],
+        [[0.337, 0.385, 0.433], [0.24, 0.313, 0.384], [0.048, 0.096, 0.144], [0.085, 0.106, 0.128], [0.152, 0.19, 0.229], [0, 0, 0]],
+        [[0.337, 0.385, 0.433], [0.097, 0.126, 0.155], [0.048, 0.096, 0.144], [0.085, 0.106, 0.128], [0.152, 0.19, 0.229], [0, 0, 0]],
+        [[0.242, 0.277, 0.311], [0, 0, 0], [0.048, 0.096, 0.144], [0, 0, 0], [0, 0, 0], [-0.266, -0.186, -0.106]],
+    ])
+    np.testing.assert_allclose(np.asarray(steps['Value-weighted normalized matrix']['data'], dtype=float), table_8, atol=0.002)
+
+    # A+ and A- of Step 5; the paper prints A- without the minus signs of the losses
+    v_plus = np.asarray(steps['Positive ideal solution (v+)']['data'], dtype=float)
+    v_minus = np.asarray(steps['Negative ideal solution (v-)']['data'], dtype=float)
+    np.testing.assert_allclose(v_plus[:, 1], [0.433, 0.384, 0.144, 0.128, 0.229, 0.118], atol=0.002)
+    np.testing.assert_allclose(v_minus[:, 1], [0.136, 0, 0.019, -0.287, -0.287, -0.266], atol=0.002)
+
+def test_fERVD_value_of_tfn_straddling_the_reference_point():
+    """
+        The modal values decide whether a TFN is a gain or a loss (Eqs. 15-16 of Shojaeimehr & Rahmani, 2022), so a TFN
+        that straddles the reference point has to give a valid TFN instead of mixing gains and losses per component.
+    """
+
+    matrix = np.array([[[4, 6, 7]], [[5, 5.5, 6]], [[2, 3, 4]], [[6, 8, 9]]], dtype=float)
+    reference_point = np.array([[5, 5.5, 6]], dtype=float)
+
+    f_ervd = fERVD()
+    f_ervd(matrix, np.array([1.0]), np.array([1]), ref_point=reference_point)
+    values = np.asarray(f_ervd.intermediate_results['Value-weighted normalized matrix']['data'], dtype=float)
+
+    assert np.all(values[:, 0, 0] <= values[:, 0, 1]) and np.all(values[:, 0, 1] <= values[:, 0, 2])
+    # the modal value 6 of A1 is above the modal value 5.5 of the reference point, so A1 is a gain
+    assert np.all(values[0, 0] > 0)
+
 def test_fMABAC():
     """
         Test verifying correctness of the fuzzy MABAC method combined with Triangular Fuzzy Number
@@ -308,17 +372,20 @@ def test_fMAIRCA():
     """
         Test verifying correctness of the fuzzy MAIRCA method combined with Triangular Fuzzy Number
         Reference value: Boral, S., Howard, I., Chaturvedi, S. K., McKee, K., & Naikan, V. N. A. (2020). An integrated approach for fuzzy failure modes and effects analysis using fuzzy AHP and fuzzy MAIRCA. Engineering Failure Analysis, 108, 104195.
+
+        Aggregated decision matrix from Table 7, fuzzy weights from Table 4, total gaps and ranking from Table 11.
+        The failure modes are ranked in ascending order of the total gap.
     """
 
     matrix = np.array([
-        [[2.33, 4.33, 6.33], [4.33, 6.33, 8.33], [6.33, 8.33, 9.66]],
-        [[0.66, 2.33, 4.33], [8.33, 9.66, 10], [0.66, 2.33, 4.33]],
-        [[0.66, 2.33, 4.33], [8.33, 9.66, 10], [0.33, 1.33, 3]],
-        [[1.66, 3.66, 5.66], [4.33, 6.33, 8.33], [6.33, 8.33, 9.66]],
-        [[2.33, 4.33, 6.33], [5.66, 7.66, 9.33], [7.66, 9.33, 10]],
-        [[4.33, 6.33, 8.33], [5.66, 7.66, 9.33], [1.66, 3.66, 5.66]],
-        [[0.33, 1.33, 3], [9, 10, 10], [0.33, 1.33, 3]],
-        [[0, 0.33, 1.66], [0, 0, 1], [0, 0, 1]],
+        [[2.333, 4.333, 6.333], [4.333, 6.333, 8.333], [6.333, 8.333, 9.667]],
+        [[0.667, 2.333, 4.333], [8.333, 9.667, 10], [0.667, 2.333, 4.333]],
+        [[0.667, 2.333, 4.333], [7.667, 9.333, 10], [0.333, 1.333, 3]],
+        [[1.667, 3.667, 5.667], [4.333, 6.333, 8.333], [6.333, 8.333, 9.667]],
+        [[2.333, 4.333, 6.333], [5.667, 7.667, 9.333], [7.667, 9.333, 10]],
+        [[4.333, 6.333, 8.333], [5.667, 7.667, 9.333], [1.667, 3.667, 5.667]],
+        [[0.333, 1.333, 3], [9, 10, 10], [0.333, 1.333, 3]],
+        [[0, 0.333, 1.667], [0, 0, 1], [0, 0, 1]],
     ])
 
     weights = np.array(
@@ -327,10 +394,9 @@ def test_fMAIRCA():
     f_mairca = fMAIRCA()
 
     calculated_result = f_mairca(matrix, weights, types=None)
-    reference_result = np.array([0.0986, 0.1103, 0.1121, 0.1104, 0.0963, 0.0986, 0.1147, 0.1291])
-    
-    assert (np.round(calculated_result, 4) == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
-    # Lower total gap is better, so A5 with the smallest gap is ranked first
+    reference_result = np.array([0.0986, 0.1103, 0.1121, 0.1004, 0.0963, 0.0986, 0.1147, 0.1291])
+
+    np.testing.assert_allclose(calculated_result, reference_result, atol=1e-4)
     assert (f_mairca.rank() == [2, 5, 6, 4, 1, 3, 7, 8]).all()
 
 def test_fMAIRCA_rejects_cost_criteria_with_type_agnostic_normalization():
@@ -727,15 +793,31 @@ def test_fRIM():
         upper_ref
     )
     rank = f_rim.rank()
-    reference_result = np.array([0.648, 0.630, 0.636, 0.668, 0.719, 0.557, 0.667, 0.716])
-    
-    assert (np.round(calculated_result.astype(float), 3) == reference_result).all() or np.sum(np.abs(np.round(calculated_result.astype(float), 3) - reference_result)) < 0.1 
+
+    # Table 4 for acidity, waxes and oil tastings. The prices column of Table 4 cannot be reproduced with Eq. (5): the
+    # published values imply a different denominator for every alternative (0.601 for M1, 0.593 for M5, 0.618 for
+    # M6), while Eq. (5) gives dist(D, B) = 0.6076 for all of them.
+    reference_normalized = np.array([
+        [1.0000, 0.9042, 0.7620], [1.0000, 1.0000, 0.6218], [0.8199, 0.9726, 0.6858], [0.9274, 0.8768, 0.7494],
+        [0.9486, 1.0000, 0.6474], [0.6974, 0.9172, 0.6986], [1.0000, 1.0000, 0.7240], [0.9274, 1.0000, 0.6986],
+    ])
+    normalized = np.asarray(f_rim.intermediate_results['Normalized matrix']['data'], dtype=float)
+    np.testing.assert_allclose(normalized[:, 1:], reference_normalized, atol=0.001)
+
+    # Table 6; the differences of the prices column change the indexes by up to 0.005
+    reference_result = np.array([0.6487, 0.6301, 0.6365, 0.6686, 0.7194, 0.5775, 0.6676, 0.7166])
+    np.testing.assert_allclose(calculated_result, reference_result, atol=0.005)
     assert (rank == [5, 7, 6, 3, 1, 8, 4, 2]).all()
 
 def test_fSPOTIS():
     """
         Test verifying correctness of the fuzzy SPOTIS method combined with Triangular Fuzzy Number
         Reference value: Shekhovtsov, A., Paradowski, B., Więckowski, J., Kizielewicz, B., & Sałabun, W. (2022, December). Extension of the SPOTIS method for the rank reversal free decision-making under fuzzy environment. In 2022 IEEE 61st Conference on Decision and Control (CDC) (pp. 5595-5600). IEEE.
+
+        Example 1: decision matrix from Table I and bounds and weights from Table II. The published weights sum to
+        0.999, so the weight of Quality is 0.272 instead of 0.271. Smaller scores are better; Table IV gives
+        0.50, 0.42 and 0.55 and the ranking A2 > A1 > A3. Adding A4 from Table V gives 0.38 for A4 and does not change
+        the scores of A1-A3, with the ranking A4 > A2 > A1 > A3.
     """
 
     matrix = np.array([
@@ -751,11 +833,45 @@ def test_fSPOTIS():
     f_spotis = fSPOTIS()
 
     calculated_result = f_spotis(matrix, weights, types, bounds)
-    reference_result = np.array([0.50416561, 0.41542608, 0.5462349])
-
-    assert (calculated_result == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
-    # Lower distance from the ideal solution point is better
+    np.testing.assert_allclose(calculated_result, [0.50, 0.42, 0.55], atol=0.005)
     assert (f_spotis.rank() == [2, 1, 3]).all()
+
+    a4 = np.array([[[0.2, 0.4, 0.6], [0.4, 0.6, 0.8], [0.4, 0.6, 0.8], [0.6, 0.8, 1.0], [0.4, 0.6, 0.8]]])
+    extended_result = f_spotis(np.concatenate([matrix, a4]), weights, types, bounds)
+    np.testing.assert_allclose(extended_result[:3], calculated_result)
+    np.testing.assert_allclose(extended_result[3], 0.38, atol=0.005)
+    assert (f_spotis.rank() == [3, 2, 4, 1]).all()
+
+def test_fSPOTIS_second_example():
+    """
+        Example 2 of Shekhovtsov et al. (2022): decision matrix from Table VI and bounds from Table VII, all criteria
+        are benefit criteria. The crisp weights are the normalized centres of gravity of the fuzzy weights of Table VII
+        (rounded there to 0.17, 0.40, 0.26 and 0.17). Table VIII gives the scores for A1-A4 and for A1-A5; the scores of
+        A1-A4 are the same in both cases and the ranking is A4 > A2 > A1 > A3 > A5.
+    """
+
+    matrix = np.array([
+        [[0, 2, 4], [4, 6, 8], [2, 4, 6], [8, 10, 10]],
+        [[4, 6, 8], [2, 4, 6], [2, 4, 6], [6, 8, 10]],
+        [[2, 4, 6], [4, 6, 8], [0, 2, 4], [8, 10, 10]],
+        [[4, 6, 8], [6, 8, 10], [0, 0, 2], [4, 6, 8]],
+        [[6, 8, 10], [0, 2, 4], [4, 6, 8], [2, 4, 6]],
+    ], dtype=float)
+
+    fuzzy_weights = np.array([[0.2, 0.4, 0.6], [0.8, 1.0, 1.0], [0.4, 0.6, 0.8], [0.2, 0.4, 0.6]])
+    weights = fuzzy_weights.mean(axis=1) / fuzzy_weights.mean(axis=1).sum()
+    types = np.array([1, 1, 1, 1])
+    bounds = np.array([[0.0, 10.0]] * 4)
+
+    f_spotis = fSPOTIS()
+
+    four_alternatives = f_spotis(matrix[:4], weights, types, bounds)
+    np.testing.assert_allclose(four_alternatives, [0.498, 0.490, 0.517, 0.390], atol=0.0005)
+    assert (f_spotis.rank() == [3, 2, 4, 1]).all()
+
+    five_alternatives = f_spotis(matrix, weights, types, bounds)
+    np.testing.assert_allclose(five_alternatives, [0.498, 0.490, 0.517, 0.390, 0.561], atol=0.0005)
+    assert (f_spotis.rank() == [3, 2, 4, 1, 5]).all()
 
 def test_fTOPSIS():
     """
@@ -893,9 +1009,15 @@ def test_fWPM():
     f_wpm = fWPM()
 
     f_wpm(matrix, weights)
-    reference_result = np.array([2, 3, 1])
 
-    assert (f_wpm.rank() == reference_result).all()
+    # Example 5-2: the products of the alternatives. The modal values agree with the paper; the lower and upper
+    # values of the paper differ from the products of the lower and upper values by up to 0.027, e.g. 1.473 instead
+    # of 6^0.13 * 5^0.08 * 0.5^0.29 * 4^0.17 = 1.486 for A2.
+    products = np.asarray(f_wpm.intermediate_results['Weighted products']['data'], dtype=float)
+    np.testing.assert_allclose(products[:, 1], [4.652, 2.887, 6.348], atol=0.0005)
+    np.testing.assert_allclose(products, [[2.355, 4.652, 13.516], [1.473, 2.887, 9.008], [3.099, 6.348, 19.649]], atol=0.03)
+    # A3 is the best alternative, followed by A1
+    assert (f_wpm.rank() == [2, 3, 1]).all()
 
 def test_fWSM():
     """
@@ -916,9 +1038,16 @@ def test_fWSM():
     f_wsm = fWSM()
 
     f_wsm(matrix, weights)
-    reference_result = np.array([2, 3, 1])
 
-    assert (f_wsm.rank() == reference_result).all()
+    # Example 5-1: the fuzzy priority scores. The modal values agree with the paper; the lower and upper values of the
+    # paper differ from the sums of products of the lower and upper values by up to 0.026, e.g. 1.979 instead of
+    # 0.13 * 6 + 0.08 * 5 + 0.29 * 0.5 + 0.17 * 4 = 2.005 for A2.
+    sums = np.asarray(f_wsm.intermediate_results['Weighted sums']['data'], dtype=float)
+    np.testing.assert_allclose(sums[:, 1], [4.850, 3.950, 6.550], atol=0.0005)
+    np.testing.assert_allclose(sums, [[2.583, 4.850, 8.750], [1.979, 3.950, 7.625], [3.792, 6.550, 11.188]], atol=0.03)
+    np.testing.assert_allclose(sums[1], [2.005, 3.950, 7.630])
+    # A3 is the best alternative, followed by A1
+    assert (f_wsm.rank() == [2, 3, 1]).all()
 
 @pytest.mark.parametrize("method", [fWSM, fWPM])
 def test_weighted_models_reject_cost_criteria_without_normalization(method):
