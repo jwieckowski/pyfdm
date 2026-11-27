@@ -361,18 +361,16 @@ class fERVD(BaseFuzzyMethod):
 
         self._log_step(self.logger, 'Value-weighted normalized matrix', vnmatrix, 'Prospect-theory value function applied to distances from the reference point')
 
-        # Positive/negative ideal solutions
+        # Positive/negative ideal solutions. The value function already turns losses on
+        # cost criteria into negative values, so the largest value is the best one for every
+        # criterion type (Shyur et al., 2015).
         try:
             v_plus = np.zeros((n, 3))
             v_minus = np.zeros((n, 3))
 
             for j in range(n):
-                if types[j] == 1:
-                    v_plus[j] = np.max(vnmatrix[:, j, :])
-                    v_minus[j] = np.min(vnmatrix[:, j, :])
-                else: 
-                    v_plus[j] = np.min(vnmatrix[:, j, :])
-                    v_minus[j] = np.max(vnmatrix[:, j, :])
+                v_plus[j] = np.max(vnmatrix[:, j, :])
+                v_minus[j] = np.min(vnmatrix[:, j, :])
         except Exception as e:
             raise RuntimeError(f"Failed to compute positive/negative ideal solutions: {e}") from e
 
