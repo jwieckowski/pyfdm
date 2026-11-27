@@ -88,9 +88,8 @@ def evaluate(name, matrix, types):
     method = CONFIGURED[name]() if name in CONFIGURED else getattr(methods, name)()
     kwargs = {}
     if name == "fRIM":
-        # RIM uses a reference ideal instead of the criteria types
-        ideal = np.where(types[:, None] == 1, matrix.max(axis=0), matrix.min(axis=0))
-        kwargs = {"lower_reference": ideal, "upper_reference": ideal}
+        # the range of the decision problem; the reference ideal follows from the types
+        kwargs = {"lower_bound": matrix.min(axis=0), "upper_bound": matrix.max(axis=0)}
     method(matrix, WEIGHTS, types, **kwargs)
     ranking = method.rank()
     if isinstance(ranking, tuple):

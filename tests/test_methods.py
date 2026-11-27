@@ -895,6 +895,36 @@ def test_fRIM():
     np.testing.assert_allclose(calculated_result, reference_result, atol=0.005)
     assert (rank == [5, 7, 6, 3, 1, 8, 4, 2]).all()
 
+def test_fRIM_default_reference_ideal():
+    """
+        Without lower_reference and upper_reference, the reference ideal is the upper bound of the range for benefit
+        criteria and the lower bound for cost criteria, as in pymcdm's RIM. A range derived from the decision matrix is
+        reported with a UserWarning, and without types the reference ideal cannot be derived.
+    """
+
+    matrix = np.array([
+        [[3, 4, 5], [4, 5, 6], [8, 9, 9]],
+        [[6, 7, 8], [4, 5, 6], [2, 3, 4]],
+        [[3, 4, 5], [5, 6, 7], [6, 7, 8]],
+        [[7, 8, 9], [2, 3, 4], [4, 5, 6]],
+    ], dtype=float)
+    weights = np.array([0.3, 0.3, 0.4])
+    types = np.array([1, -1, 1])
+    lower_bound = np.array([[0, 0, 0], [0, 0, 0], [0, 0, 0]], dtype=float)
+    upper_bound = np.array([[10, 10, 10], [10, 10, 10], [10, 10, 10]], dtype=float)
+
+    f_rim = fRIM()
+    default_result = f_rim(matrix, weights, types, lower_bound, upper_bound)
+    ideal = np.array([[10, 10, 10], [0, 0, 0], [10, 10, 10]], dtype=float)
+    explicit_result = f_rim(matrix, weights, types, lower_bound, upper_bound, ideal, ideal)
+    np.testing.assert_allclose(default_result, explicit_result)
+
+    with pytest.warns(UserWarning, match="range of the criteria was derived from the decision matrix"):
+        f_rim(matrix, weights, types)
+
+    with pytest.raises(ValueError, match="needs the criteria types"):
+        f_rim(matrix, weights, None, lower_bound, upper_bound)
+
 def test_fSPOTIS():
     """
         Test verifying correctness of the fuzzy SPOTIS method combined with Triangular Fuzzy Number
