@@ -451,6 +451,27 @@ def test_fMOORA():
     assert (calculated_result == reference_result).all() or np.sum(np.abs(calculated_result - reference_result)) < 0.05
     assert (f_moora.rank() == [3, 2, 4, 1]).all()
 
+def test_fMOORA_keeps_sign_of_benefit_minus_cost():
+    """
+        An alternative whose weighted cost sum exceeds its benefit sum must get a negative score and be ranked below
+        an alternative with a positive Sp - Sm, instead of getting the magnitude of the difference.
+    """
+
+    matrix = np.array([
+        [[8, 9, 10], [1, 2, 3]],
+        [[1, 2, 3], [8, 9, 10]],
+        [[4, 5, 6], [4, 5, 6]],
+    ])
+    weights = np.array([0.5, 0.5])
+    types = np.array([1, -1])
+
+    f_moora = fMOORA()
+    preferences = f_moora(matrix, weights, types)
+
+    assert preferences[0] > 0
+    assert preferences[1] < 0
+    assert (f_moora.rank() == [1, 3, 2]).all()
+
 def test_fOCRA():
     """
         Test verifying correctness of the fuzzy OCRA method combined with Triangular Fuzzy Number
