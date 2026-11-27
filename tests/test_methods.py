@@ -10,15 +10,24 @@ def test_fARAS():
     """
         Test verifying correctness of the fuzzy ARAS method combined with Triangular Fuzzy Number
         Reference value: Fu, Y. K., Wu, C. J., & Liao, C. N. (2021). Selection of in-flight duty-free product suppliers using a combination fuzzy AHP, fuzzy ARAS, and MSGP methods. Mathematical Problems in Engineering, 2021.
+
+        Decision matrix from Table 7, fuzzy weights from Table 5, all criteria are benefit criteria. Table 7/8 print
+        S2/c4 as (0.4, 0.59, 0.98) and S3/c4 as (0.3, 0.34, 0.9); the column totals of Table 8 and Table 9 match
+        (0.4, 0.59, 0.9) and (0.3, 0.54, 0.9), so these values are used. The extended matrix is compared with
+        Table 8 (S0 = 1), the weighted normalized matrix with Table 10 and S and Q with the last rows of Table 10.
+        Four cells of Table 10 do not equal Table 9 times the weights and are corrected here: S0/c3 l printed 0
+        (0.18 * 0.5 = 0.09), S0/c1 m printed 0.19 (0.251 * 0.71 = 0.18), S1/c3 m printed 0.10 (0.153 * 0.73 = 0.11)
+        and S3/c1 m printed 0.10 (0.131 * 0.71 = 0.09). Table 10 computes S from the rounded fuzzy sums, hence S
+        agrees to 0.003.
     """
 
     matrix = np.array([
         [[0.3, 0.54, 1], [0.3, 0.58, 0.9], [0.4, 0.63, 0.9],
             [0.3, 0.49, 0.8], [0.4, 0.67, 1]],
         [[0.3, 0.56, 0.9], [0.3, 0.49, 0.8], [0.4, 0.63, 0.8],
-            [0.4, 0.59, 0.98], [0.4, 0.59, 0.9]],
+            [0.4, 0.59, 0.9], [0.4, 0.59, 0.9]],
         [[0.3, 0.52, 0.8], [0.5, 0.7, 1], [0.3, 0.54, 0.9],
-            [0.3, 0.34, 0.9], [0.4, 0.59, 0.9]],
+            [0.3, 0.54, 0.9], [0.4, 0.59, 0.9]],
         [[0.4, 0.59, 0.9], [0.4, 0.64, 1], [0.3, 0.73, 1],
             [0.4, 0.63, 0.9], [0.3, 0.58, 1]],
         [[0.5, 0.77, 1], [0.4, 0.63, 0.9], [0.3, 0.6, 0.9],
@@ -32,9 +41,54 @@ def test_fARAS():
     f_aras = fARAS()
 
     calculated_result = f_aras(matrix, weights, types)
-    reference_result = np.array([0.76, 0.73, 0.74, 0.8, 0.81])
-    assert (np.round(calculated_result.astype(float), 2) == reference_result).all()
+    steps = f_aras.intermediate_results
+
+    np.testing.assert_allclose(
+        steps['Extended matrix (with optimal row)']['data'][0], np.ones((5, 3)))
+
+    # Table 10: rows are criteria, columns are S0..S5
+    table_10 = np.array([
+        [(0.07, 0.18, 0.36), (0.02, 0.10, 0.36), (0.02, 0.10, 0.32), (0.02, 0.09, 0.29), (0.03, 0.11, 0.32), (0.04, 0.14, 0.36)],
+        [(0.07, 0.15, 0.31), (0.02, 0.09, 0.28), (0.02, 0.07, 0.25), (0.04, 0.11, 0.31), (0.03, 0.10, 0.31), (0.03, 0.09, 0.28)],
+        [(0.09, 0.18, 0.37), (0.04, 0.11, 0.33), (0.04, 0.11, 0.30), (0.03, 0.10, 0.33), (0.03, 0.13, 0.37), (0.03, 0.11, 0.33)],
+        [(0.05, 0.13, 0.32), (0.02, 0.07, 0.26), (0.02, 0.08, 0.29), (0.02, 0.07, 0.29), (0.02, 0.08, 0.29), (0.02, 0.09, 0.32)],
+        [(0.03, 0.15, 0.34), (0.01, 0.10, 0.34), (0.01, 0.09, 0.31), (0.01, 0.09, 0.31), (0.01, 0.09, 0.34), (0.01, 0.10, 0.34)],
+    ]).transpose(1, 0, 2)
+    np.testing.assert_allclose(
+        steps['Weighted normalized matrix']['data'], table_10, atol=0.006)
+
+    np.testing.assert_allclose(
+        steps['Overall utility (S)']['data'],
+        [0.943, 0.717, 0.680, 0.702, 0.754, 0.763], atol=0.003)
+    np.testing.assert_allclose(
+        calculated_result, [0.76, 0.72, 0.74, 0.80, 0.81], atol=0.005)
     assert (f_aras.rank() == [3, 5, 4, 2, 1]).all()
+
+
+def test_fARAS_cost_optimal_row():
+    """
+        For cost criteria the optimal alternative takes the smallest value (Fu et al. 2021, Eq. (3)) and the
+        normalized values stay TFNs, so turning a cost criterion into its reciprocal benefit counterpart keeps the
+        ranking of a dominated alternative last.
+    """
+    matrix = np.array([
+        [[2, 3, 4], [5, 6, 7]],
+        [[3, 4, 5], [4, 5, 6]],
+        [[4, 5, 6], [3, 4, 5]],
+    ], dtype=float)
+    weights = np.array([[0.4, 0.5, 0.6], [0.4, 0.5, 0.6]])
+    types = np.array([1, -1])
+
+    f_aras = fARAS()
+    f_aras(matrix, weights, types)
+    steps = f_aras.intermediate_results
+    np.testing.assert_allclose(
+        steps['Extended matrix (with optimal row)']['data'][0],
+        [[6, 6, 6], [3, 3, 3]])
+    normalized = np.asarray(steps['Normalized matrix']['data'], dtype=float)
+    assert (np.diff(normalized, axis=2) >= 0).all()
+    assert f_aras.rank()[0] == 3
+
 
 def test_fAROMAN():
     """
