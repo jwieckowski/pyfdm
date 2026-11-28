@@ -29,6 +29,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `fEDAS` did not reorder the normalized negative distances after `1 - x` (Eq. (23)), which gave `(u, m, l)` TFNs. The crisp scores do not change. The fuzzy appraisal scores are logged as an intermediate result.
 - `fMARCOS` chose the anti-ideal and ideal solutions as whole TFNs by their lower or upper bound, so they could be (1, 1, 3) or (7, 7, 9) instead of (1, 1, 1) and (7, 9, 9); they are now taken componentwise, which reproduces Tables 4-6 of Stanković et al. (2020). Cost criteria were normalized with the anti-ideal instead of the ideal solution (Eq. (22)). An integer decision matrix no longer gives NaN scores.
 - `fOCRA` divided the TFNs of Eqs. (19) and (21) component by component. TFN division now reproduces all fuzzy ratings of Table 7 of Ulutaş (2019); the crisp scores do not change.
+- `fPIV` uses `sqrt_normalization` by default, which reduces to Eq. (9) of Seraj et al. (2019) for crisp data; `vector_normalization` gave the scores of the paper divided by `sqrt(3)`, with the same ranking.
 - `waspas_normalization` returned `(u, m, l)` TFNs for cost criteria; it now reorders `min(l) / x`.
 - Documentation of `vector_normalization` and `sqrt_normalization`: both divide by a norm taken over all three TFN components, not component by component.
 

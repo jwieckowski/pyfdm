@@ -1126,8 +1126,8 @@ def test_fPIV():
 
         Crisp responses from Table 3 as (x, x, x), fuzzy weights from Table 8. Viscosity and engine pumping power
         are cost criteria: only these types reproduce Table 9 (the old test used benefit criteria only and checked
-        three ranks). Eq. (9) is the crisp vector normalization, which sqrt_normalization gives for (x, x, x);
-        the default vector_normalization divides by the norm of all three components and gives the overall
+        three ranks). Eq. (9) is the crisp vector normalization, which the default sqrt_normalization gives for
+        (x, x, x); vector_normalization divides by the norm of all three components and gives the overall
         proximity indices of Table 9 divided by sqrt(3), with the same ranking.
     """
 
@@ -1170,16 +1170,16 @@ def test_fPIV():
     table_9 = np.array([0.1688, 0.2265, 0.1473, 0.1999, 0.2556, 0.1722, 0.2249, 0.1722, 0.2431,
                         0.0717, 0.1790, 0.1202, 0.1385, 0.0836, 0.1659, 0.0650, 0.1978, 0.1633])
 
-    f_piv = fPIV(normalization=sqrt_normalization)
+    f_piv = fPIV()
     calculated_result = f_piv(matrix, weights, criteria_types)
     np.testing.assert_allclose(calculated_result, table_9, atol=5e-5)
     np.testing.assert_array_equal(
         f_piv.rank(), [9, 16, 6, 14, 18, 11, 15, 10, 17, 2, 12, 4, 5, 3, 8, 1, 13, 7])
 
-    f_piv_default = fPIV()
-    calculated_default = f_piv_default(matrix, weights, criteria_types)
-    np.testing.assert_allclose(np.asarray(calculated_default) * np.sqrt(3), table_9, atol=5e-5)
-    np.testing.assert_array_equal(f_piv_default.rank(), f_piv.rank())
+    f_piv_vector = fPIV(normalization=vector_normalization)
+    calculated_vector = f_piv_vector(matrix, weights, criteria_types)
+    np.testing.assert_allclose(np.asarray(calculated_vector) * np.sqrt(3), table_9, atol=5e-5)
+    np.testing.assert_array_equal(f_piv_vector.rank(), f_piv.rank())
 
 def test_fRAFSI():
     """
