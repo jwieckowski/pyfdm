@@ -87,7 +87,7 @@ def max_normalization(
     alternatives, ``c = max_i u_ij``, so the values stay TFNs in [0, 1]:
     ``(l/c, m/c, u/c)`` for benefit criteria and the complement
     ``(1 - u/c, 1 - m/c, 1 - l/c)`` for cost criteria (Panchal et al.,
-    2017, Eq. (10), with the crisp maximum taken as the upper bound).
+    2017, Eq. (10); Kundakci and Arman, 2023, Eqs. (19)-(20) and Table 15).
 
     Parameters
     ----------

@@ -7,6 +7,7 @@ from pyfdm.utils import (
     minmax_normalization, sqrt_normalization, sum_normalization, max_normalization, linear_normalization,
     waspas_normalization, cocoso_normalization, saw_normalization, vector_normalization,
 )
+from pyfdm.utils import euclidean_distance, hamming_distance
 
 
 def test_fARAS():
@@ -278,9 +279,86 @@ def test_fCOCOSO_rejects_alternative_worst_on_every_criterion():
 def test_fCODAS():
     """
         Test verifying correctness of the fuzzy CODAS method combined with Triangular Fuzzy Number
+        Reference value: Kundakci, N., & Arman, K. (2023). A novel combined fuzzy MCDM approach based on IMF-SWARA and F-CODAS for consulting firm selection. Ege Academic Review, 23(4), 639-652.
+
+        Average fuzzy decision matrix from Table 14, fuzzy weights from Table 12, C9 (consulting fee) is a cost
+        criterion, theta = 0.02. The paper normalizes by the largest upper bound (Table 15, e.g. C3 of A1:
+        (7.0, 8.8, 9.8) / 9.8) and uses the weighted distances of Eqs. (25) and (27), the TFN form of the
+        distances of Keshavarz Ghorabaee et al. (2017). Tables 15-20 are compared (two or three decimals).
+    """
+    # Table 14: rows are criteria, columns A1..A3
+    matrix = np.array([
+        [(8.2, 9.6, 10.0), (6.2, 8.2, 9.6), (7.0, 8.8, 9.8)],
+        [(7.4, 9.0, 9.8), (6.2, 8.2, 9.6), (8.2, 9.6, 10.0)],
+        [(7.0, 8.8, 9.8), (6.2, 8.0, 9.4), (6.6, 8.6, 9.8)],
+        [(7.8, 9.4, 10.0), (6.6, 8.6, 9.8), (7.0, 8.6, 9.6)],
+        [(7.8, 9.2, 9.8), (7.8, 9.4, 10.0), (6.6, 8.6, 9.8)],
+        [(7.0, 9.0, 10.0), (7.8, 9.2, 9.8), (7.8, 9.2, 9.8)],
+        [(5.8, 7.8, 9.4), (7.0, 8.8, 9.8), (7.8, 9.4, 10.0)],
+        [(8.2, 9.4, 9.8), (7.0, 8.8, 9.8), (5.8, 7.8, 9.4)],
+        [(3750, 3750, 3750), (3200, 3200, 3200), (2700, 2700, 2700)],
+        [(7.4, 9.2, 10.0), (7.0, 8.6, 9.6), (6.6, 8.4, 9.6)],
+    ]).transpose(1, 0, 2)
+    weights = np.array([
+        (0.168, 0.178, 0.190), (0.061, 0.071, 0.082), (0.126, 0.136, 0.148), (0.165, 0.173, 0.184),
+        (0.085, 0.098, 0.111), (0.048, 0.059, 0.070), (0.043, 0.054, 0.066), (0.054, 0.064, 0.075),
+        (0.090, 0.100, 0.111), (0.059, 0.067, 0.076),
+    ])
+    types = np.array([1, 1, 1, 1, 1, 1, 1, 1, -1, 1])
+
+    f_codas = fCODAS()
+    calculated_result = f_codas(matrix, weights, types)
+    steps = f_codas.intermediate_results
+
+    table_15 = np.array([
+        [(0.82, 0.96, 1.00), (0.62, 0.82, 0.96), (0.70, 0.88, 0.98)],
+        [(0.74, 0.90, 0.98), (0.62, 0.82, 0.96), (0.82, 0.96, 1.00)],
+        [(0.71, 0.90, 1.00), (0.63, 0.82, 0.96), (0.67, 0.88, 1.00)],
+        [(0.78, 0.94, 1.00), (0.66, 0.86, 0.98), (0.70, 0.86, 0.96)],
+        [(0.78, 0.92, 0.98), (0.78, 0.94, 1.00), (0.66, 0.86, 0.98)],
+        [(0.70, 0.90, 1.00), (0.78, 0.92, 0.98), (0.78, 0.92, 0.98)],
+        [(0.58, 0.78, 0.94), (0.70, 0.88, 0.98), (0.78, 0.94, 1.00)],
+        [(0.84, 0.96, 1.00), (0.71, 0.90, 1.00), (0.59, 0.80, 0.96)],
+        [(0.00, 0.00, 0.00), (0.15, 0.15, 0.15), (0.28, 0.28, 0.28)],
+        [(0.74, 0.92, 1.00), (0.70, 0.86, 0.96), (0.66, 0.84, 0.96)],
+    ]).transpose(1, 0, 2)
+    table_16 = np.array([
+        [(0.14, 0.17, 0.19), (0.10, 0.15, 0.18), (0.12, 0.16, 0.19)],
+        [(0.04, 0.06, 0.08), (0.04, 0.06, 0.08), (0.05, 0.07, 0.08)],
+        [(0.09, 0.12, 0.15), (0.08, 0.11, 0.14), (0.09, 0.12, 0.15)],
+        [(0.13, 0.16, 0.18), (0.11, 0.15, 0.18), (0.12, 0.15, 0.18)],
+        [(0.07, 0.09, 0.11), (0.07, 0.09, 0.11), (0.06, 0.08, 0.11)],
+        [(0.03, 0.05, 0.07), (0.04, 0.05, 0.07), (0.04, 0.05, 0.07)],
+        [(0.02, 0.04, 0.06), (0.03, 0.05, 0.06), (0.03, 0.05, 0.07)],
+        [(0.05, 0.06, 0.07), (0.04, 0.06, 0.07), (0.03, 0.05, 0.07)],
+        [(0.00, 0.00, 0.00), (0.01, 0.01, 0.02), (0.03, 0.03, 0.03)],
+        [(0.04, 0.06, 0.08), (0.04, 0.06, 0.07), (0.04, 0.06, 0.07)],
+    ]).transpose(1, 0, 2)
+    table_17 = np.array([
+        (0.10, 0.15, 0.18), (0.04, 0.06, 0.08), (0.08, 0.11, 0.14), (0.11, 0.15, 0.18), (0.06, 0.08, 0.11),
+        (0.03, 0.05, 0.07), (0.02, 0.04, 0.06), (0.03, 0.05, 0.07), (0.00, 0.00, 0.00), (0.04, 0.06, 0.07),
+    ])
+    np.testing.assert_allclose(steps['Normalized matrix']['data'], table_15, atol=0.0051)
+    # A1/C2 l = 0.0451 and A3/C3 l = 0.0849 are printed as 0.04 and 0.09
+    np.testing.assert_allclose(steps['Weighted normalized matrix']['data'], table_16, atol=0.0055)
+    np.testing.assert_allclose(steps['Fuzzy Negative Solution (NS)']['data'], table_17, atol=0.0055)
+
+    # Tables 18-20
+    np.testing.assert_allclose(steps['D1 distances (Euclidean)']['data'], [0.076, 0.038, 0.068], atol=0.0006)
+    np.testing.assert_allclose(steps['D2 distances (Hamming)']['data'], [0.071, 0.036, 0.064], atol=0.0006)
+    np.testing.assert_allclose(steps['Relative Assessment Matrix (RA)']['data'], [
+        [0, 0.073, 0.008], [-0.073, 0, -0.058], [-0.008, 0.058, 0]], atol=0.0006)
+    np.testing.assert_allclose(calculated_result, [0.082, -0.131, 0.049], atol=0.0011)
+    assert (f_codas.rank() == [1, 3, 2]).all()
+
+
+def test_fCODAS_euclidean_hamming():
+    """
+        Test verifying correctness of the fuzzy CODAS method combined with Triangular Fuzzy Number
         Method: Panchal, D., Chatterjee, P., Shukla, R. K., Choudhury, T., & Tamosaitiene, J. (2017). Integrated Fuzzy AHP-Codas Framework for Maintenance Decision in Urea Fertilizer Industry. Economic Computation & Economic Cybernetics Studies & Research, 51(3).
         Decision matrix: Narang, M., Joshi, M. C., & Pal, A. K. (2021). A hybrid fuzzy COPRAS-base-criterion method for multi-criteria decision making. Soft Computing, 25(13), 8391-8399.
-        Reference value: hand calculation with Eqs. (10)-(20) of Panchal et al. (2017), tau = 0.02 as in the paper.
+        Reference value: hand calculation with Eqs. (10)-(20) of Panchal et al. (2017), tau = 0.02 as in the paper,
+        with the unweighted Euclidean and Hamming distances.
         The paper prints only some columns of its decision matrices (Tables 9-13), so its example cannot be
         reproduced. Eq. (19) prints 1 in both branches of the threshold function; 0 for |x| < tau is used, as in
         Keshavarz Ghorabaee et al. (2017).
@@ -300,7 +378,7 @@ def test_fCODAS():
 
     weights = np.array([0.394, 0.084, 0.522])
     types = np.array([-1, 1, 1])
-    f_codas = fCODAS()
+    f_codas = fCODAS(distance_1=euclidean_distance, distance_2=hamming_distance)
 
     calculated_result = f_codas(matrix, weights, types)
     steps = f_codas.intermediate_results

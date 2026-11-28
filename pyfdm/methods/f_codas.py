@@ -6,13 +6,23 @@ from typing import Any
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
 from ..utils import (
-    max_normalization, euclidean_distance, 
-    hamming_distance, is_type_aware_normalization
+    max_normalization, weighted_euclidean_distance,
+    weighted_hamming_distance, is_type_aware_normalization
 )
 
 class fCODAS(BaseFuzzyMethod):
     """
     Fuzzy COmbinative Distance-based ASsessment (CODAS) method.
+
+    Fuzzy CODAS was introduced by Keshavarz Ghorabaee et al. (2017) for
+    trapezoidal fuzzy numbers. This class implements its form for
+    triangular fuzzy numbers as given by Kundakci and Arman (2023), whose
+    example (Tables 15-20) the default settings reproduce. It differs from
+    the trapezoidal original in three steps: the criteria are divided by the
+    largest upper bound instead of the largest defuzzified value, the
+    negative solution is the componentwise minimum instead of the value with
+    the smallest defuzzified value, and the distances weight the TFN
+    components (1, 2, 1) / 4 instead of the trapezoidal (1, 2, 2, 1) / 6.
 
     Normalizes the TFN decision matrix, applies criterion weights, derives
     a fuzzy negative (anti-ideal) solution as the column-wise minimum of
@@ -29,11 +39,15 @@ class fCODAS(BaseFuzzyMethod):
     normalization : callable, default=max_normalization
         Function used to calculate the normalized decision matrix. 
     distance_1 : callable
-        Primary distance function (default: Euclidean distance) used to
-        compare each alternative to the fuzzy negative solution.
+        Primary distance function (default: weighted Euclidean distance)
+        used to compare each alternative to the fuzzy negative solution.
     distance_2 : callable
-        Secondary distance function (default: Hamming distance) used the
-        same way, and to break ties/near-ties in `distance_1`.
+        Secondary distance function (default: weighted Hamming distance)
+        used the same way, and to break ties/near-ties in `distance_1`.
+        The defaults are Eqs. (25) and (27) of Kundakci and Arman (2023),
+        after Roszkowska and Wachowicz (2015):
+        ``sqrt(((l1 - l2)^2 + 2 (m1 - m2)^2 + (u1 - u2)^2) / 4)`` and
+        ``(|l1 - l2| + 2 |m1 - m2| + |u1 - u2|) / 4``.
     tau : float
         Threshold parameter: `distance_2` only contributes to the
         Relative Assessment matrix when the corresponding `distance_1`
@@ -43,6 +57,20 @@ class fCODAS(BaseFuzzyMethod):
 
     References
     ----------
+    Keshavarz Ghorabaee, M., Amiri, M., Zavadskas, E. K., Hooshmand, R., &
+    Antuchevičienė, J. (2017). Fuzzy extension of the CODAS method for
+    multi-criteria market segment evaluation. Journal of Business Economics
+    and Management, 18(1), 1-19.
+
+    Kundakci, N., & Arman, K. (2023). A novel combined fuzzy MCDM approach
+    based on IMF-SWARA and F-CODAS for consulting firm selection.
+    Ege Academic Review, 23(4), 639-652.
+    https://doi.org/10.21121/eab.1214630
+
+    Roszkowska, E., & Wachowicz, T. (2015). Application of fuzzy TOPSIS to
+    scoring the negotiation offers in ill-structured negotiation problems.
+    European Journal of Operational Research, 242(3), 920-932.
+
     Panchal, D., Chatterjee, P., Shukla, R. K., Choudhury, T., & Tamosaitiene, J. (2017).
     Integrated Fuzzy AHP-Codas Framework for Maintenance Decision in Urea Fertilizer Industry.
     Economic Computation & Economic Cybernetics Studies & Research, 51(3).
@@ -51,22 +79,22 @@ class fCODAS(BaseFuzzyMethod):
     def __init__(
         self,
         normalization=max_normalization,
-        distance_1=euclidean_distance,
-        distance_2=hamming_distance,
+        distance_1=weighted_euclidean_distance,
+        distance_2=weighted_hamming_distance,
         logger: StepLogger | None = None
     ):
         """
         Create a fuzzy CODAS method object with max normalization function
-        and Euclidean and Hamming distance metrics.
+        and weighted Euclidean and weighted Hamming distance metrics.
 
         Parameters
         ----------
         normalization : callable, default=max_normalization
             Function used to calculate the normalized decision matrix.
-        distance_1 : callable, default=euclidean_distance
+        distance_1 : callable, default=weighted_euclidean_distance
             Function used to calculate distance from the fuzzy negative
             solution (primary distance measure).
-        distance_2 : callable, default=hamming_distance
+        distance_2 : callable, default=weighted_hamming_distance
             Function used to calculate distance from the fuzzy negative
             solution (secondary/tie-breaking distance measure).
         logger : StepLogger | None, optional
