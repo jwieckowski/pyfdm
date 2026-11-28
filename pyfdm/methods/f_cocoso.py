@@ -39,6 +39,11 @@ class fCOCOSO(BaseFuzzyMethod):
     A new hybrid fuzzy PSI-PIPRECIA-CoCoSo MCDM based approach to solving the 
     transportation company selection problem. Technological and Economic 
     Development of Economy, 27(5), 1227-1249.
+
+    Rasoanaivo, R. G., Yazdani, M., Zaraté, P., & Fateh, A. (2024). Combined
+    compromise for ideal solution (CoCoFISo): A multi-criteria
+    decision-making based on the CoCoSo method algorithm. Expert Systems
+    with Applications, 251, 124079.
     """
 
     def __init__(

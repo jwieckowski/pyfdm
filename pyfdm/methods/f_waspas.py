@@ -35,7 +35,8 @@ class fWASPAS(BaseFuzzyMethod):
     ----------
     Turskis, Z., Zavadskas, E. K., Antuchevičienė, J., & Kosareva, N.
     (2015). A hybrid model based on fuzzy AHP and fuzzy WASPAS for 
-    construction site selection.
+    construction site selection. International Journal of Computers
+    Communications & Control, 10(6), 873-888.
     """
 
     def __init__(

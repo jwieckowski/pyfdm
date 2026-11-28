@@ -31,6 +31,10 @@ class fEDAS(BaseFuzzyMethod):
     (evaluation based on distance from average solution) for material 
     selection problems. In Advances in Computational Methods in 
     Manufacturing (pp. 755-771). Springer, Singapore.
+
+    Yılmaz, M., & Atan, T. (2021). Hospital site selection using fuzzy EDAS
+    method: case study application for districts of Istanbul. Journal of
+    Intelligent & Fuzzy Systems. https://doi.org/10.3233/JIFS-201757
     """
 
     def __init__(

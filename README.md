@@ -161,11 +161,11 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 | Abbreviation | Full name                                                                                                  | Reference      |
 | ------------ | ---------------------------------------------------------------------------------------------------------- | -------------- |
 | fARAS        | fuzzy Additive Ratio ASsessment                                                                            | [[1]](#ref1)   |
-| fAROMAN      | fuzzy Alternative Ranking Order Method Accounting for two-step Normalization                               | [[33]](#ref33) |
-| fCOCOSO      | fuzzy Combined Compromise Solution                                                                         | [[32]](#ref32) |
-| fCODAS       | fuzzy COmbinative Distance-based ASsessment                                                                | [[2]](#ref2)   |
+| fAROMAN      | fuzzy Alternative Ranking Order Method Accounting for two-step Normalization                               | [[33]](#ref33), [[47]](#ref47) |
+| fCOCOSO      | fuzzy Combined Compromise Solution                                                                         | [[32]](#ref32), [[49]](#ref49) |
+| fCODAS       | fuzzy COmbinative Distance-based ASsessment                                                                | [[45]](#ref45), [[46]](#ref46), [[2]](#ref2) |
 | fCOPRAS      | fuzzy COmplex PRoportional ASsessment                                                                      | [[3]](#ref3)   |
-| fEDAS        | fuzzy Evaluation based on Distance from Average Solution                                                   | [[4]](#ref4)   |
+| fEDAS        | fuzzy Evaluation based on Distance from Average Solution                                                   | [[4]](#ref4), [[16]](#ref16) |
 | fERVD        | fuzzy Election based on Relative Value Distances                                                           | [[34]](#ref34) |
 | fMABAC       | fuzzy Multi-Attributive Border Approximation area Comparison                                               | [[5]](#ref5)   |
 | fMAIRCA      | fuzzy MultiAttributive Ideal-Real Comparative Analysis                                                     | [[6]](#ref6)   |
@@ -177,7 +177,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 | fRIM         | fuzzy Reference Ideal Method                                                                               | [[38]](#ref38) |
 | fSPOTIS      | fuzzy Stable Preference Ordering Towards Ideal Solution                                                    | [[25]](#ref25) |
 | fTOPSIS      | fuzzy Technique for the Order of Prioritisation by Similarity to Ideal Solution                            | [[9]](#ref9)   |
-| fVIKOR       | fuzzy VIseKriterijumska Optimizacija I Kompromisno Resenje                                                 | [[10]](#ref10) |
+| fVIKOR       | fuzzy VIseKriterijumska Optimizacija I Kompromisno Resenje                                                 | [[10]](#ref10), [[48]](#ref48) |
 | fWASPAS      | fuzzy Weighted Aggregated Sum Product Assessment                                                           | [[26]](#ref26) |
 | fWPM         | fuzzy Weighted Product Model                                                                               | [[27]](#ref27) |
 | fWSM         | fuzzy Weighted Sum Model                                                                                   | [[27]](#ref27) |
@@ -208,7 +208,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 | --------------------- | ---------------------------- |
 | COCOSO Normalization  | [[32]](#ref32)               |
 | Linear Normalization  | [[15]](#ref15)               |
-| Max Normalization     | [[2]](#ref2)                 |
+| Max Normalization     | [[2]](#ref2), [[46]](#ref46) |
 | Min-Max Normalization | [[5]](#ref5)                 |
 | SAW Normalization     | [[3]](#ref3), [[24]](#ref24) |
 | Sum Normalization     | [[1]](#ref1)                 |
@@ -241,8 +241,8 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 | L-R distance                | [[19]](#ref19) |
 | Tran Duckstein distance     | [[19]](#ref19) |
 | Vertex distance             | [[15]](#ref15) |
-| Weighted Euclidean distance | [[15]](#ref15) |
-| Weighted Hamming distance   | [[15]](#ref15) |
+| Weighted Euclidean distance | [[15]](#ref15), [[46]](#ref46) |
+| Weighted Hamming distance   | [[15]](#ref15), [[46]](#ref46) |
 
 ### Correlation coefficients
 
@@ -570,3 +570,13 @@ If you use **pyFDM** in your research to perform Fuzzy Multi-Criteria Decision A
 <a name="ref43">**[43]**</a> Więckowski, J., Kizielewicz, B., & Sałabun, W. (2025). Fuzzy RANCOM: a novel approach for modeling uncertainty in decision-making processes. Information sciences, 694, 121716.
 
 <a name="ref44">**[44]**</a> Mehdiabadi, A., Sadeghi, A., Karbassi Yazdi, A., & Tan, Y. (2025). Sustainability Service Chain Capabilities in the Oil and Gas Industry: A Fuzzy Hybrid Approach SWARA-MABAC. Spectrum of Operational Research, 2(1), 114-134.
+
+<a name="ref45">**[45]**</a> Keshavarz Ghorabaee, M., Amiri, M., Zavadskas, E. K., Hooshmand, R., & Antuchevičienė, J. (2017). Fuzzy extension of the CODAS method for multi-criteria market segment evaluation. Journal of Business Economics and Management, 18(1), 1-19.
+
+<a name="ref46">**[46]**</a> Kundakci, N., & Arman, K. (2023). A novel combined fuzzy MCDM approach based on IMF-SWARA and F-CODAS for consulting firm selection. Ege Academic Review, 23(4), 639-652.
+
+<a name="ref47">**[47]**</a> Gottwald, D., Chocholáč, J., Kayacı Çodur, M., Čubranić-Dobrodolac, M., & Yazir, K. (2024). Z-Numbers-Based MCDM Approach for Personnel Selection at Institutions of Higher Education for Transportation. Mathematics, 12(4), 523.
+
+<a name="ref48">**[48]**</a> Opricovic, S. (2011). Fuzzy VIKOR with an application to water resources planning. Expert Systems with Applications, 38(10), 12983-12990.
+
+<a name="ref49">**[49]**</a> Rasoanaivo, R. G., Yazdani, M., Zaraté, P., & Fateh, A. (2024). Combined compromise for ideal solution (CoCoFISo): A multi-criteria decision-making based on the CoCoSo method algorithm. Expert Systems with Applications, 251, 124079.

@@ -39,6 +39,11 @@ class fAROMAN(BaseFuzzyMethod):
     Čubranić-Dobrodolac, M., Jovčić, S., Bošković, S., & Babić, D. (2023).
     A decision-making model for professional drivers selection:
     A hybridized fuzzy-AROMAN-Fuller approach. Mathematics, 11(13), 2831.
+
+    Gottwald, D., Chocholáč, J., Kayacı Çodur, M., Čubranić-Dobrodolac, M.,
+    & Yazir, K. (2024). Z-Numbers-Based MCDM Approach for Personnel
+    Selection at Institutions of Higher Education for Transportation.
+    Mathematics, 12(4), 523. https://doi.org/10.3390/math12040523
     """
 
     def __init__(
