@@ -5,7 +5,18 @@ from typing import Any
 
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
-from ..utils import saw_normalization
+from ..utils import (
+    saw_normalization, sum_normalization, max_normalization,
+    linear_normalization, minmax_normalization, waspas_normalization,
+    cocoso_normalization,
+)
+
+# Normalizations that already reverse cost criteria; Eq. (13) reverses them
+# a second time
+_TYPE_AWARE_NORMALIZATIONS = (
+    sum_normalization, max_normalization, linear_normalization,
+    minmax_normalization, waspas_normalization, cocoso_normalization,
+)
 
 
 class fCOPRAS(BaseFuzzyMethod):
@@ -22,7 +33,9 @@ class fCOPRAS(BaseFuzzyMethod):
     Parameters
     ----------
     normalization : callable
-        Function used to normalize the fuzzy decision matrix.
+        Function used to normalize the fuzzy decision matrix. It must treat
+        every criterion as a benefit criterion, since Eq. (13) handles the
+        cost criteria.
     logger : StepLogger | None, optional
         Optional logger used for recording computation steps.
 
@@ -46,7 +59,9 @@ class fCOPRAS(BaseFuzzyMethod):
         Parameters
         ----------
         normalization : callable, default=saw_normalization
-            Function used to normalize the fuzzy decision matrix.
+            Function used to normalize the fuzzy decision matrix. It must
+            treat every criterion as a benefit criterion (saw, vector or
+            sqrt normalization), since Eq. (13) handles the cost criteria.
         logger : StepLogger | None, optional
             Optional logger used for recording computation steps.
         """
@@ -110,6 +125,40 @@ class fCOPRAS(BaseFuzzyMethod):
             *args,
             **kwargs
         )
+
+    def _validate_input(
+        self,
+        matrix: np.ndarray | list,
+        weights: np.ndarray | list,
+        types: np.ndarray | list,
+        *args: Any,
+        **kwargs: Any
+    ) -> None:
+        """
+        Perform the common validation and reject cost criteria when the
+        normalization already takes the criteria types into account.
+
+        Eq. (9) of Narang et al. (2021) normalizes every criterion in the
+        same way and Eq. (13) handles the cost criteria, so a normalization
+        that reverses cost criteria would reverse them twice.
+
+        Raises
+        ------
+        ValueError
+            If `types` contains cost criteria and the normalization is
+            ``sum_normalization``, ``max_normalization``,
+            ``linear_normalization``, ``minmax_normalization``,
+            ``waspas_normalization`` or ``cocoso_normalization``.
+        """
+        super()._validate_input(matrix, weights, types, *args, **kwargs)
+
+        if (types is not None and np.any(np.asarray(types) == -1)
+                and self.normalization in _TYPE_AWARE_NORMALIZATIONS):
+            raise ValueError(
+                f"{self.normalization.__name__} already reverses cost criteria, which fCOPRAS "
+                "handles in the relative significance (Eq. (13)), so they would be reversed twice. "
+                "Use a normalization that ignores the criteria types, e.g. saw_normalization."
+            )
 
     def _calculate(
         self,

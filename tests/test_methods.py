@@ -3,7 +3,10 @@
 import numpy as np
 import pytest
 from pyfdm.methods import *
-from pyfdm.utils import minmax_normalization, sqrt_normalization
+from pyfdm.utils import (
+    minmax_normalization, sqrt_normalization, sum_normalization, max_normalization, linear_normalization,
+    waspas_normalization, cocoso_normalization, saw_normalization, vector_normalization,
+)
 
 
 def test_fARAS():
@@ -392,6 +395,36 @@ def test_fCOPRAS_zero_cost_sum():
 
     with pytest.raises(RuntimeError, match=r"Alternatives \[0\]"):
         fCOPRAS()(matrix, weights, types)
+
+
+@pytest.mark.parametrize("normalization", [
+    sum_normalization, max_normalization, linear_normalization,
+    minmax_normalization, waspas_normalization, cocoso_normalization,
+])
+def test_fCOPRAS_rejects_type_aware_normalization(normalization):
+    """
+        Eq. (9) of Narang et al. (2021) ignores the criteria types and Eq. (13) handles the cost criteria, so a
+        normalization that reverses cost criteria would reverse them twice (fCOPRAS always has cost criteria).
+    """
+    matrix = np.array([
+        [[1, 2, 3], [2, 3, 4]],
+        [[2, 3, 4], [3, 4, 5]],
+        [[3, 4, 5], [1, 2, 3]],
+    ])
+    weights = np.array([0.5, 0.5])
+
+    with pytest.raises(ValueError, match="reversed twice"):
+        fCOPRAS(normalization)(matrix, weights, np.array([-1, 1]))
+
+
+@pytest.mark.parametrize("normalization", [saw_normalization, vector_normalization, sqrt_normalization])
+def test_fCOPRAS_accepts_type_agnostic_normalization(normalization):
+    matrix = np.array([
+        [[1, 2, 3], [2, 3, 4]],
+        [[2, 3, 4], [3, 4, 5]],
+        [[3, 4, 5], [1, 2, 3]],
+    ])
+    fCOPRAS(normalization)(matrix, np.array([0.5, 0.5]), np.array([-1, 1]))
 
 
 def test_fEDAS():
