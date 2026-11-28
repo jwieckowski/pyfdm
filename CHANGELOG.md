@@ -37,7 +37,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - The tests of `fARAS`, `fAROMAN`, `fCOCOSO`, `fCODAS`, `fCOPRAS`, `fEDAS`, `fERVD`, `fMABAC`, `fMAIRCA`, `fMARCOS`, `fMOORA`, `fOCRA`, `fPIV`, `fRAFSI`, `fRIM`, `fSPOTIS`, `fTOPSIS`, `fVIKOR`, `fWASPAS`, `fWPM`, `fWSM`, `max_normalization` and `sum_normalization` compare the intermediate and final values with the published tables using `np.testing.assert_allclose`, and fix input and reference values that were mistyped from the papers.
-- The docstrings and the README list the papers the tests are checked against: Keshavarz Ghorabaee et al. (2017) and Kundakci and Arman (2023) for `fCODAS`, Gottwald et al. (2024) for `fAROMAN`, Yılmaz and Atan (2021) for `fEDAS`, Bozanic et al. (2018) for `fMABAC`, Opricovic (2011) for `fVIKOR` and Rasoanaivo et al. (2024) for `fCOCOSO`.
+- The docstrings and the README list the papers the tests are checked against: Keshavarz Ghorabaee et al. (2017) and Kundakci and Arman (2023) for `fCODAS`, Gottwald et al. (2024) for `fAROMAN`, Yılmaz and Atan (2021) for `fEDAS`, Bozanic et al. (2018) for `fMABAC`, Opricovic (2011) for `fVIKOR` and Rasoanaivo et al. (2024) for `fCOCOSO`. The README references give the DOI of every paper that has one, and the reference columns of the README tables are aligned as in pymcdm.
 
 ### Added
 
