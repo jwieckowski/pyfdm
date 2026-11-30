@@ -20,9 +20,11 @@ class fCODAS(BaseFuzzyMethod):
     example (Tables 15-20) the default settings reproduce. It differs from
     the trapezoidal original in three steps: the criteria are divided by the
     largest upper bound instead of the largest defuzzified value, the
-    negative solution is the componentwise minimum instead of the value with
-    the smallest defuzzified value, and the distances weight the TFN
-    components (1, 2, 1) / 4 instead of the trapezoidal (1, 2, 2, 1) / 6.
+    negative solution is the componentwise minimum (componentwise worst
+    value with a normalization that ignores the criteria types) instead of
+    the value with the smallest defuzzified value, and the distances weight
+    the TFN components (1, 2, 1) / 4 instead of the trapezoidal
+    (1, 2, 2, 1) / 6.
 
     Normalizes the TFN decision matrix, applies criterion weights, derives
     a fuzzy negative (anti-ideal) solution as the column-wise minimum of
