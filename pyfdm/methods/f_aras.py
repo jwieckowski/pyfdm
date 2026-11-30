@@ -157,7 +157,7 @@ class fARAS(BaseFuzzyMethod):
             exmatrix[1:] = matrix
 
             if is_type_aware_normalization(self.normalization):
-                ideal_row = np.array([np.max(matrix[:, j], axis=0) for j in range(matrix.shape[1])])
+                ideal_row = np.repeat(np.max(np.max(matrix, axis=0), axis=1), 3).reshape(matrix.shape[1], matrix.shape[2])
             else:
                 ideal_row = np.empty((matrix.shape[1], 3), dtype=float)
                 for j in range(matrix.shape[1]):
