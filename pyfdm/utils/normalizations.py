@@ -59,12 +59,16 @@ def sum_normalization(
         nmatrix = np.zeros(matrix.shape)
 
         if 1 in types:
-            nmatrix[:, types == 1] = matrix[:, types == 1] / \
-                np.flip(np.sum(matrix[:, types == 1], axis=0))
+            # x / sum(x) for TFNs: (l / sum(u), m / sum(m), u / sum(l))
+            benefit = matrix[:, types == 1]
+            nmatrix[:, types == 1] = benefit / \
+                np.sum(benefit, axis=0)[..., ::-1]
 
         if -1 in types:
-            nmatrix[:, types == -1] = (1/matrix[:, types == -1]) / \
-                np.flip(np.sum(1/matrix[:, types == -1], axis=0))
+            # 1/x for TFNs is (1/u, 1/m, 1/l), then normalized as above
+            recip = (1 / matrix[:, types == -1])[..., ::-1]
+            nmatrix[:, types == -1] = recip / \
+                np.sum(recip, axis=0)[..., ::-1]
 
         return nmatrix.astype(float)
 
@@ -79,9 +83,11 @@ def max_normalization(
     Normalize a Triangular Fuzzy Number decision matrix using maximum
     normalization.
 
-    For benefit criteria, each fuzzy value is divided by the maximum value
-    observed among alternatives. For cost criteria, the normalized value is
-    obtained by applying a complement transformation.
+    Each criterion is divided by the largest upper bound among the
+    alternatives, ``c = max_i u_ij``, so the values stay TFNs in [0, 1]:
+    ``(l/c, m/c, u/c)`` for benefit criteria and the complement
+    ``(1 - u/c, 1 - m/c, 1 - l/c)`` for cost criteria (Panchal et al.,
+    2017, Eq. (10); Kundakci and Arman, 2023, Eqs. (19)-(20) and Table 15).
 
     Parameters
     ----------
@@ -114,13 +120,14 @@ def max_normalization(
     try:
         nmatrix = np.zeros(matrix.shape)
 
+        c = np.max(matrix[..., 2], axis=0)[:, None]
+
         if 1 in types:
-            nmatrix[:, types == 1] = matrix[:, types == 1] / \
-                np.max(matrix[:, types == 1], axis=0)
+            nmatrix[:, types == 1] = matrix[:, types == 1] / c[types == 1]
 
         if -1 in types:
             nmatrix[:, types == -1] = 1 - \
-                (matrix[:, types == -1] / np.max(matrix[:, types == -1], axis=0))
+                (matrix[:, types == -1] / c[types == -1])[..., ::-1]
 
         return nmatrix.astype(float)
 
@@ -257,14 +264,18 @@ def vector_normalization(
     Normalize a Triangular Fuzzy Number decision matrix using vector
     normalization.
 
-    Each TFN component is normalized independently for every criterion:
+    Every TFN component is divided by the same norm of the criterion,
+    taken over all alternatives and all three components (Karande and
+    Chakraborty, 2012):
 
     .. math::
         r_{ij}^{k} =
         \\frac{x_{ij}^{k}}
-        {\\sqrt{\\sum_i (x_{ij}^{k})^2}}
+        {\\sqrt{\\sum_i \\sum_{k'} (x_{ij}^{k'})^2}}
 
-    where ``k`` denotes the TFN component (lower, modal, upper).
+    where ``k`` denotes the TFN component (lower, modal, upper). For crisp
+    values given as ``(x, x, x)`` this is the crisp vector normalization
+    divided by ``sqrt(3)``; ``sqrt_normalization`` gives the crisp one.
 
     Parameters
     ----------
@@ -366,7 +377,10 @@ def sqrt_normalization(
     .. math::
         r_{ij}^{k} =
         \\frac{x_{ij}^{k}}
-        {\\sqrt{\\frac{1}{3}\\sum_i(x_{ij}^{k})^2}}
+        {\\sqrt{\\frac{1}{3}\\sum_i \\sum_{k'} (x_{ij}^{k'})^2}}
+
+    For crisp values given as ``(x, x, x)`` this equals the crisp vector
+    normalization ``x / sqrt(sum_i x^2)``.
 
     Parameters
     ----------
@@ -530,7 +544,8 @@ def waspas_normalization(
             nmatrix[:, types == 1] = matrix[:, types == 1] / np.max(matrix[:, types == 1, 2], axis=0)[...,None]
 
         if -1 in types:
-            nmatrix[:, types == -1] = np.min(matrix[:, types == -1, 0], axis=0)[...,None] / matrix[:, types == -1]
+            # min(l) / (l, m, u) = (min(l) / u, min(l) / m, min(l) / l)
+            nmatrix[:, types == -1] = np.min(matrix[:, types == -1, 0], axis=0)[...,None] / matrix[:, types == -1][..., ::-1]
             
         return nmatrix.astype(float)
 

@@ -31,6 +31,10 @@ class fEDAS(BaseFuzzyMethod):
     (evaluation based on distance from average solution) for material 
     selection problems. In Advances in Computational Methods in 
     Manufacturing (pp. 755-771). Springer, Singapore.
+
+    Yılmaz, M., & Atan, T. (2021). Hospital site selection using fuzzy EDAS
+    method: case study application for districts of Istanbul. Journal of
+    Intelligent & Fuzzy Systems. https://doi.org/10.3233/JIFS-201757
     """
 
     def __init__(
@@ -219,7 +223,8 @@ class fEDAS(BaseFuzzyMethod):
 
         try:
             nsp = sp / np.max([self.defuzzify(p) for p in sp])
-            nsn = 1 - (sn / np.max([self.defuzzify(n) for n in sn]))
+            # 1 - TFN reverses the order of the bounds (Eq. (23))
+            nsn = 1 - (sn / np.max([self.defuzzify(n) for n in sn]))[:, ::-1]
         except Exception as e:
             raise RuntimeError(f"Failed to normalize weighted distances: {e}") from e
 
@@ -242,6 +247,13 @@ class fEDAS(BaseFuzzyMethod):
             preferences = np.asarray([self.defuzzify(a) for a in appraisal], dtype=float)
         except Exception as e:
             raise RuntimeError(f"Failed to compute final appraisal scores: {e}") from e
+
+        self._log_step(
+            self.logger,
+            "Fuzzy appraisal scores",
+            np.asarray(appraisal, dtype=float),
+            "Mean of the normalized positive and negative distances (Eq. (24))."
+        )
 
         self._log_step(
             self.logger,

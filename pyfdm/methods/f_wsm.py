@@ -24,7 +24,9 @@ class fWSM(BaseFuzzyMethod):
         crisp scores.
     normalization : callable, optional, default=None
         Function used to normalize the TFN decision matrix. If ``None``,
-        the original decision matrix is used.
+        the original decision matrix is used, so every criterion is
+        treated as a benefit criterion and cost criteria require a
+        normalization that takes the criteria types into account.
     logger : StepLogger | None, optional
         Optional logger used for recording computation steps.
 
@@ -86,8 +88,8 @@ class fWSM(BaseFuzzyMethod):
         Returns
         -------
         np.ndarray, shape (m,)
-            fuzzy WSM preference score (total gap) for each
-            alternative; Lower is better (see `_descending`).
+            fuzzy WSM preference score for each
+            alternative; higher is better.
 
         Raises
         ------
@@ -116,6 +118,33 @@ class fWSM(BaseFuzzyMethod):
             *args,
             **kwargs
         )
+
+    def _validate_input(
+        self,
+        matrix: np.ndarray | list,
+        weights: np.ndarray | list,
+        types: np.ndarray | list | None,
+        *args: Any,
+        **kwargs: Any
+    ) -> None:
+        """
+        Perform the common validation and reject cost criteria when no
+        normalization is used.
+
+        Raises
+        ------
+        ValueError
+            If `types` contains cost criteria and `normalization` is
+            ``None``, since the raw values of a cost criterion would be
+            aggregated as if larger values were better.
+        """
+        super()._validate_input(matrix, weights, types, *args, **kwargs)
+
+        if self.normalization is None and types is not None and np.any(np.asarray(types) == -1):
+            raise ValueError(
+                "fWSM without normalization treats every criterion as a benefit criterion. "
+                "Use a normalization that takes the criteria types into account for cost criteria."
+            )
 
     def _calculate(
         self,

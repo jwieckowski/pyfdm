@@ -7,7 +7,6 @@ from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
 from ..validator import Validator
 
-from ..utils.normalizations import minmax_normalization, vector_normalization
 from ..utils import rank_alternatives, graded_mean_average_defuzzification
 
 class fAROMAN(BaseFuzzyMethod):
@@ -16,11 +15,15 @@ class fAROMAN(BaseFuzzyMethod):
     Normalization (AROMAN).
 
     Combines a min-max normalization and a vector normalization of the TFN
-    decision matrix into a single aggregated matrix (weighted by `beta`),
-    applies criterion weights, and separately aggregates the weighted
-    contributions of cost and benefit criteria (raised to complementary
-    exponents derived from the weights) into a final preference score via
-    ``R_i = e^(A_i - L_i)``. Higher scores indicate better alternatives.
+    decision matrix into a single aggregated matrix (weighted by `beta`).
+    Both normalizations are the same for benefit and cost criteria, which
+    enter only through the separate sums of their weighted values. The
+    method applies criterion weights, and separately aggregates the
+    weighted contributions of cost (L) and benefit (A) criteria, raised to
+    the exponents ``lambda`` and ``1 - lambda``, where ``lambda`` is the sum
+    of the weights of the cost criteria. The final fuzzy preference score is
+    ``R_i = e^(A_i - L_i)`` with fuzzy subtraction. Higher scores indicate
+    better alternatives.
 
     Parameters
     ----------
@@ -36,6 +39,11 @@ class fAROMAN(BaseFuzzyMethod):
     Čubranić-Dobrodolac, M., Jovčić, S., Bošković, S., & Babić, D. (2023).
     A decision-making model for professional drivers selection:
     A hybridized fuzzy-AROMAN-Fuller approach. Mathematics, 11(13), 2831.
+
+    Gottwald, D., Chocholáč, J., Kayacı Çodur, M., Čubranić-Dobrodolac, M.,
+    & Yazir, K. (2024). Z-Numbers-Based MCDM Approach for Personnel
+    Selection at Institutions of Higher Education for Transportation.
+    Mathematics, 12(4), 523. https://doi.org/10.3390/math12040523
     """
 
     def __init__(
@@ -209,8 +217,15 @@ class fAROMAN(BaseFuzzyMethod):
 
         """
 
+        matrix = np.asarray(matrix, dtype=float)
+        types = np.asarray(types)
+
+        # Normalization No. 1 (Eq. 24) is the same for benefit and cost criteria;
+        # the criteria types enter only through the separate sums L and A.
         try:
-            n1_matrix = minmax_normalization(matrix, types)
+            col_min = np.min(matrix[:, :, 0], axis=0)
+            col_max = np.max(matrix[:, :, 2], axis=0)
+            n1_matrix = (matrix - col_min[None, :, None]) / (col_max - col_min)[None, :, None]
         except Exception as e:
             raise RuntimeError(f"Min-max normalization failed: {e}") from e
 
@@ -218,11 +233,18 @@ class fAROMAN(BaseFuzzyMethod):
             self.logger,
             'Min-max normalized matrix',
             np.array(n1_matrix, dtype=float),
-            'Result of min-max normalization'
+            'Normalization No. 1, (x - min l) / (max u - min l), the same for both criteria types'
         )
 
+        # Normalization No. 2 (Eq. 25) divides each TFN by the fuzzy norm of its
+        # criterion: (l / N_u, m / N_m, u / N_l), where N_k = sqrt(sum_i x_ijk^2).
         try:
-            n2_matrix = vector_normalization(matrix)
+            norms = np.sqrt(np.sum(matrix ** 2, axis=0))
+            n2_matrix = np.stack([
+                matrix[:, :, 0] / norms[:, 2],
+                matrix[:, :, 1] / norms[:, 1],
+                matrix[:, :, 2] / norms[:, 0],
+            ], axis=-1)
         except Exception as e:
             raise RuntimeError(f"Vector normalization failed: {e}") from e
 
@@ -230,9 +252,12 @@ class fAROMAN(BaseFuzzyMethod):
             self.logger,
             'Vector normalized matrix',
             np.array(n2_matrix, dtype=float),
-            'Result of vector normalization'
+            'Normalization No. 2, division of each TFN by the fuzzy norm of its criterion'
         )
 
+        # Eq. (26): averaged aggregated normalization, divided by 2. Tables 14-17 of
+        # Čubranić-Dobrodolac et al. (2023) omit the division, while the tables of
+        # Gottwald et al. (2024) and the crisp AROMAN include it.
         try:
             agg_matrix = (beta * n1_matrix + (1 - beta) * n2_matrix) / 2
         except Exception as e:
@@ -260,8 +285,11 @@ class fAROMAN(BaseFuzzyMethod):
             'Aggregated matrix multiplied by criteria weights'
         )
 
+        # Eq. (32): lambda is the sum of the weights of the cost criteria, which
+        # assumes weights summing to one; the modal values are normalized so that
+        # lambda stays in [0, 1] also for fuzzy weights that do not sum to one.
         try:
-            lam = np.sum(np.min(weights, axis=0))
+            lam = float(np.sum(weights[types == -1, 1]) / np.sum(weights[:, 1]))
         except Exception as e:
             raise RuntimeError(f"Failed to compute lambda: {e}") from e
 
@@ -269,7 +297,7 @@ class fAROMAN(BaseFuzzyMethod):
             self.logger,
             'Lambda (λ)',
             np.array([lam]),
-            'Sum of lower bounds of fuzzy weights'
+            'Sum of the weights of the cost criteria'
         )
 
         try:
@@ -296,12 +324,13 @@ class fAROMAN(BaseFuzzyMethod):
             'Aggregated contribution of benefit criteria'
         )
 
-        diff = Ai - Li
+        # Fuzzy subtraction: (A_l - L_u, A_m - L_m, A_u - L_l)
+        diff = Ai - Li[:, ::-1]
         self._log_step(
             self.logger,
             'Utility difference (A - L)',
             np.array(diff, dtype=float),
-            'Difference between benefit and cost utilities'
+            'Fuzzy difference between benefit and cost utilities'
         )
 
         try:

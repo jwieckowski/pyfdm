@@ -1,5 +1,7 @@
 # Copyright (c) 2026 Jakub Więckowski
 
+import warnings
+
 import numpy as np
 from typing import Any
 
@@ -142,6 +144,11 @@ class fRIM(BaseFuzzyMethod):
                 lower_reference,
                 upper_reference
             )
+            if types is None and lower_reference is None and upper_reference is None:
+                raise ValueError(
+                    "fRIM needs the criteria types to derive the reference ideal; "
+                    "pass types or lower_reference and upper_reference."
+                )
 
         except (ValueError, TypeError):
             raise
@@ -176,18 +183,25 @@ class fRIM(BaseFuzzyMethod):
         weights : np.ndarray | list, shape (n,)
             Crisp criterion weights.
         types : np.ndarray | list, shape (n,)
-            Criteria types (currently unused directly by RIM's own
-            formula, since desirability is fully encoded by the reference
-            interval; forwarded for interface consistency).
+            Criteria types. They are used only to derive the reference
+            ideal when `lower_reference` and `upper_reference` are not
+            given: the upper bound of the range for benefit criteria and
+            the lower bound for cost criteria.
         lower_bound : np.ndarray | None, optional, default=None
-            The universe-of-discourse lower bound in effect (as passed at
-            construction, or updated by the most recent call).
+            Lower bound A of the range of each criterion (TFN). If None, the
+            minimum of the decision matrix is used and a UserWarning is
+            issued, since the evaluation then depends on the other
+            alternatives.
         upper_bound : np.ndarray | None, optional, default=None
-            The universe-of-discourse upper bound in effect.
+            Upper bound B of the range of each criterion (TFN). If None, the
+            maximum of the decision matrix is used (with the same warning).
         lower_reference : np.ndarray | None, optional, default=None
-            The reference-interval lower bound in effect.
+            Lower bound C of the reference ideal of each criterion (TFN).
         upper_reference : np.ndarray | None, optional, default=None
-            The reference-interval upper bound in effect.
+            Upper bound D of the reference ideal of each criterion (TFN).
+            If both references are None, the reference ideal is [B, B] for
+            benefit criteria and [A, A] for cost criteria, as in pymcdm's
+            RIM. If only one is given, it is used for both.
 
         Returns
         -------
@@ -280,7 +294,8 @@ class fRIM(BaseFuzzyMethod):
         weights : np.ndarray, shape (n,)
             Crisp criterion weights.
         types : np.ndarray, shape (n,)
-            Criteria types (unused directly; see `__call__`).
+            Criteria types, used only to derive a missing reference ideal
+            (see `__call__`).
         lower_bound : np.ndarray
             The universe-of-discourse lower bound in effect (as passed at
             construction, or updated by the most recent call).
@@ -309,7 +324,21 @@ class fRIM(BaseFuzzyMethod):
 
         m, n, _ = matrix.shape
 
-        # Automatically derive missing TFN bounds/reference points
+        # Cables et al. (2017) let the decision-maker define the range [A, B] and the
+        # reference ideal [C, D] (Step 1). Missing values are derived as in pymcdm's RIM:
+        # the range from the decision matrix, with a warning, since then the score of an
+        # alternative depends on the other alternatives, and the reference ideal from the
+        # range and the criteria types, i.e. [B, B] for benefit and [A, A] for cost
+        # criteria (the case in which RIM reduces to an ideal at the end of the range).
+        if lower_bound is None or upper_bound is None:
+            warnings.warn(
+                "fRIM: the range of the criteria was derived from the decision matrix, so the "
+                "evaluation of an alternative depends on the other alternatives. Pass "
+                "lower_bound and upper_bound to define the range of the decision problem.",
+                UserWarning,
+                stacklevel=4,
+            )
+
         try:
             if lower_bound is None:
                 lower_bound = np.min(matrix, axis=0)
@@ -317,11 +346,19 @@ class fRIM(BaseFuzzyMethod):
             if upper_bound is None:
                 upper_bound = np.max(matrix, axis=0)
 
-            if lower_reference is None:
-                lower_reference = np.percentile(matrix, 45, axis=0)
-
-            if upper_reference is None:
-                upper_reference = np.percentile(matrix, 55, axis=0)
+            if lower_reference is None and upper_reference is None:
+                types_arr = np.asarray(types)
+                ideal = np.where(
+                    (types_arr == 1)[:, None],
+                    np.asarray(upper_bound, dtype=float),
+                    np.asarray(lower_bound, dtype=float),
+                )
+                lower_reference = ideal
+                upper_reference = ideal
+            elif lower_reference is None:
+                lower_reference = upper_reference
+            elif upper_reference is None:
+                upper_reference = lower_reference
 
         except Exception as e:
             raise RuntimeError(f"Failed to derive fuzzy RIM bounds and references: {e}") from e
@@ -344,14 +381,14 @@ class fRIM(BaseFuzzyMethod):
             self.logger,
             "Lower reference points",
             lower_reference,
-            "Lower reference TFN values for each criterion (given explicitly or calculated as 45th percentile of decision matrix)"
+            "Lower reference TFN values for each criterion (given explicitly or derived from the range and the criteria types)"
         )
 
         self._log_step(
             self.logger,
             "Upper reference points",
             upper_reference,
-            "Upper reference TFN values for each criterion (given explicitly or calculated as 55th percentile of decision matrix)"
+            "Upper reference TFN values for each criterion (given explicitly or derived from the range and the criteria types)"
         )
 
         # Normalize each TFN cell into a crisp degree in [0,1]

@@ -36,6 +36,11 @@ class fMABAC(BaseFuzzyMethod):
     logistics villages in Turkey using hybrid improved fuzzy SWARA (IMF SWARA)
     and fuzzy MABAC techniques. Technological and Economic Development of
     Economy, 27(6), 1582-1612.
+
+    Bozanic, D., Tešić, D., & Milićević, J. (2018). A hybrid fuzzy AHP-MABAC
+    model: Application in the Serbian Army - The selection of the location
+    for deep wading as a technique of crossing the river by tanks. Decision
+    Making: Applications in Management and Engineering, 1(1), 143-164.
     """
 
     def __init__(

@@ -334,26 +334,19 @@ class fERVD(BaseFuzzyMethod):
 
                     dist = self.distance(val, r)
 
-                    value = np.zeros(3)
-                    loss = False
+                    # Eqs. (15)-(16) of Shojaeimehr & Rahmani (2022): the modal values decide
+                    # whether the whole TFN is a gain or a loss, so a TFN that straddles
+                    # the reference point still gives a valid TFN.
+                    if types[j] == 1:
+                        gain = val[1] > r[1]
+                    else:
+                        gain = val[1] < r[1]
 
-                    if types[j] == 1:     
-                        for k in range(3):
-                            if val[k] >= r[k]:
-                                value[k] = w[k] * (dist ** _alpha)
-                            else:
-                                value[k] = -_lambda * w[k] * (dist ** _alpha)
-                                loss = True
-                    else:                 
-                        for k in range(3):
-                            if val[k] <= r[k]:
-                                value[k] = w[k] * (dist ** _alpha)
-                            else:
-                                value[k] = -_lambda * w[k] * (dist ** _alpha)
-                                loss = True
-
-                    if loss:
-                        value = value[::-1]
+                    if gain:
+                        value = w * (dist ** _alpha)
+                    else:
+                        # -lambda * w reverses the order of the TFN components
+                        value = (-_lambda * w * (dist ** _alpha))[::-1]
 
                     vnmatrix[i, j] = value
         except Exception as e:
@@ -361,18 +354,16 @@ class fERVD(BaseFuzzyMethod):
 
         self._log_step(self.logger, 'Value-weighted normalized matrix', vnmatrix, 'Prospect-theory value function applied to distances from the reference point')
 
-        # Positive/negative ideal solutions
+        # Positive/negative ideal solutions. The value function already turns losses on
+        # cost criteria into negative values, so the largest value is the best one for every
+        # criterion type (Shyur et al., 2015).
         try:
             v_plus = np.zeros((n, 3))
             v_minus = np.zeros((n, 3))
 
             for j in range(n):
-                if types[j] == 1:
-                    v_plus[j] = np.max(vnmatrix[:, j, :])
-                    v_minus[j] = np.min(vnmatrix[:, j, :])
-                else: 
-                    v_plus[j] = np.min(vnmatrix[:, j, :])
-                    v_minus[j] = np.max(vnmatrix[:, j, :])
+                v_plus[j] = np.max(vnmatrix[:, j, :])
+                v_minus[j] = np.min(vnmatrix[:, j, :])
         except Exception as e:
             raise RuntimeError(f"Failed to compute positive/negative ideal solutions: {e}") from e
 
