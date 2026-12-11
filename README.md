@@ -2,7 +2,7 @@
 
 Python 3 package with Fuzzy Decision Making (PyFDM) methods based on Triangular Fuzzy Numbers (TFN).
 
-**Version 1.2.2** adds 6 new MCDA methods, 6 subjective weighting methods, an expert-data collection and export module, group aggregation, step-by-step intermediate result inspection, and a standalone ranking utility — on top of a refactored, more robust core architecture. See [What's new in 1.2.2](#whats-new-in-120) below.
+**Version 1.2.3** checks every method against the paper it cites and fixes the ranking direction, the handling of cost criteria and the TFN arithmetic of several methods; see the [changelog](CHANGELOG.md). Version 1.2.2 added 6 new MCDA methods, 6 subjective weighting methods, an expert-data collection and export module, group aggregation, step-by-step intermediate result inspection, and a standalone ranking utility — on top of a refactored, more robust core architecture. See [What's new in 1.2.2](#whats-new-in-120) below.
 
 ---
 

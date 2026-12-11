@@ -5,7 +5,7 @@ from typing import Any
 
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
-from ..utils import vector_normalization, saw_normalization, sqrt_normalization
+from ..utils import vector_normalization, is_type_aware_normalization
 from ..utils import vertex_distance
 
 class fMAIRCA(BaseFuzzyMethod):
@@ -150,7 +150,7 @@ class fMAIRCA(BaseFuzzyMethod):
         super()._validate_input(matrix, weights, types, *args, **kwargs)
 
         if (types is not None and np.any(np.asarray(types) == -1)
-                and self.normalization in (vector_normalization, saw_normalization, sqrt_normalization)):
+                and not is_type_aware_normalization(self.normalization)):
             raise ValueError(
                 f"{self.normalization.__name__} ignores the criteria types, so fMAIRCA would treat "
                 "cost criteria as benefit criteria. Use a normalization that takes the types into "

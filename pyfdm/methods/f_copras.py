@@ -5,18 +5,7 @@ from typing import Any
 
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
-from ..utils import (
-    saw_normalization, sum_normalization, max_normalization,
-    linear_normalization, minmax_normalization, waspas_normalization,
-    cocoso_normalization,
-)
-
-# Normalizations that already reverse cost criteria; Eq. (13) reverses them
-# a second time
-_TYPE_AWARE_NORMALIZATIONS = (
-    sum_normalization, max_normalization, linear_normalization,
-    minmax_normalization, waspas_normalization, cocoso_normalization,
-)
+from ..utils import saw_normalization, is_type_aware_normalization
 
 
 class fCOPRAS(BaseFuzzyMethod):
@@ -153,7 +142,7 @@ class fCOPRAS(BaseFuzzyMethod):
         super()._validate_input(matrix, weights, types, *args, **kwargs)
 
         if (types is not None and np.any(np.asarray(types) == -1)
-                and self.normalization in _TYPE_AWARE_NORMALIZATIONS):
+                and is_type_aware_normalization(self.normalization)):
             raise ValueError(
                 f"{self.normalization.__name__} already reverses cost criteria, which fCOPRAS "
                 "handles in the relative significance (Eq. (13)), so they would be reversed twice. "
