@@ -18,8 +18,10 @@ class fMOORA(BaseFuzzyMethod):
     weighted normalized values of benefit criteria are summed (Sp) and
     the weighted normalized values of cost criteria are summed separately
     (Sm). The final ratio score is the (fuzzy) difference Sp - Sm,
-    defuzzified into a crisp preference value. Higher scores indicate
-    better alternatives.
+    defuzzified into a crisp preference value with the vertex distance
+    from zero. The distance is signed by the centroid of Sp - Sm, so an
+    alternative with larger cost than benefit sums gets a negative score.
+    Higher scores indicate better alternatives.
 
     Parameters
     ----------
@@ -180,8 +182,11 @@ class fMOORA(BaseFuzzyMethod):
         self._log_step(self.logger, 'Cost sum (Sm)', np.array(Sm, dtype=float), 'Sum of weighted normalized values for cost criteria')
 
         try:
-            S = np.array([np.sqrt(1/3 * ((sp[0]-sm[0])**2 + (sp[1]-sm[1])**2 + (sp[2]-sm[2])**2))
-                          for sp, sm in zip(Sp, Sm)])
+            # The vertex distance of Sp - Sm from zero (Karande & Chakraborty, 2012) is always
+            # non-negative, so it is signed by the centroid of Sp - Sm. Otherwise an alternative
+            # whose cost sum exceeds its benefit sum would get a high positive score.
+            diff = np.asarray(Sp, dtype=float) - np.asarray(Sm, dtype=float)
+            S = np.sign(np.mean(diff, axis=1)) * np.sqrt(np.mean(diff ** 2, axis=1))
         except Exception as e:
             raise RuntimeError(f"Failed to compute preference scores: {e}") from e
 

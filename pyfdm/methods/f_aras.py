@@ -12,8 +12,9 @@ class fARAS(BaseFuzzyMethod):
 
     Fuzzy ARAS ranks alternatives by comparing each one's overall utility
     (S_i) to that of a hypothetical optimal alternative (S_0), obtained by
-    prepending an ideal row to the decision matrix (the per-criterion
-    componentwise best TFN across alternatives), normalizing, and applying
+    prepending an ideal row to the decision matrix (a crisp value per
+    criterion: the largest upper bound for benefit and the smallest lower
+    bound for cost criteria), normalizing, and applying
     the weighted sum. The preference score is the ratio ``K_i = S_i / S_0``:
     the closer to 1, the closer the alternative is to the ideal.
 
@@ -157,7 +158,16 @@ class fARAS(BaseFuzzyMethod):
             exmatrix[1:] = matrix
 
             if is_type_aware_normalization(self.normalization):
-                ideal_row = np.repeat(np.max(np.max(matrix, axis=0), axis=1), 3).reshape(matrix.shape[1], matrix.shape[2])
+                # Optimal alternative: max for benefit and min for cost
+                # criteria (Fu et al. 2021, Eq. (3)), as a crisp TFN
+                optimal = np.where(
+                    np.asarray(types) == -1,
+                    np.min(matrix[..., 0], axis=0),
+                    np.max(matrix[..., 2], axis=0),
+                )
+                ideal_row = np.repeat(optimal, 3).reshape(
+                    matrix.shape[1], matrix.shape[2]
+                )
             else:
                 ideal_row = np.empty((matrix.shape[1], 3), dtype=float)
                 for j in range(matrix.shape[1]):
@@ -174,7 +184,7 @@ class fARAS(BaseFuzzyMethod):
             self.logger,
             'Extended matrix (with optimal row)',
             np.array(exmatrix, dtype=float),
-            'Original matrix prepended with the optimal alternative row (componentwise max per criterion)'
+            'Original matrix prepended with the optimal alternative row (max upper bound for benefit, min lower bound for cost criteria)'
         )
 
         try:

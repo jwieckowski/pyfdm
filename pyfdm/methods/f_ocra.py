@@ -150,13 +150,14 @@ class fOCRA(BaseFuzzyMethod):
             aggregation, or defuzzification fails unexpectedly.
         """
 
+        # TFN division a / b = (a_l / b_u, a_m / b_m, a_u / b_l), Eqs. (19) and (21)
         try:
             Is = np.zeros((matrix.shape[0], matrix.shape[2]))
             for i in range(matrix.shape[0]):
                 Is[i] = np.sum([
                     weights[j] * (
                         (np.max(matrix[:, j], axis=0) - matrix[i, j][..., ::-1]) /
-                        np.min(matrix[:, j], axis=0)
+                        np.min(matrix[:, j], axis=0)[..., ::-1]
                     )
                     for j in range(matrix.shape[1])
                     if types[j] == -1
@@ -189,7 +190,7 @@ class fOCRA(BaseFuzzyMethod):
                 Os[i] = np.sum([
                     weights[j] * (
                         (matrix[i, j] - np.min(matrix[:, j][..., ::-1], axis=0)) /
-                        np.min(matrix[:, j], axis=0)
+                        np.min(matrix[:, j], axis=0)[..., ::-1]
                     )
                     for j in range(matrix.shape[1])
                     if types[j] == 1

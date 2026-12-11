@@ -5,7 +5,7 @@ from typing import Any
 
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
-from ..utils import vector_normalization
+from ..utils import vector_normalization, is_type_aware_normalization
 from ..utils import vertex_distance
 
 class fMAIRCA(BaseFuzzyMethod):
@@ -23,6 +23,11 @@ class fMAIRCA(BaseFuzzyMethod):
     total gap, the closer the alternative is to the theoretical ideal, so
     lower scores indicate better alternatives.
 
+    The criteria types are taken into account only by the normalization.
+    The default ``vector_normalization`` treats every criterion as a
+    benefit criterion, so cost criteria require a normalization that
+    uses the types, e.g. ``minmax_normalization``.
+
     Parameters
     ----------
     normalization : callable, default=vector_normalization
@@ -38,6 +43,8 @@ class fMAIRCA(BaseFuzzyMethod):
     An integrated approach for fuzzy failure modes and effects analysis using
     fuzzy AHP and fuzzy MAIRCA. Engineering Failure Analysis, 108, 104195.
     """
+
+    _descending = False
 
     def __init__(
         self,
@@ -119,6 +126,36 @@ class fMAIRCA(BaseFuzzyMethod):
             *args,
             **kwargs
         )
+
+    def _validate_input(
+        self,
+        matrix: np.ndarray | list,
+        weights: np.ndarray | list,
+        types: np.ndarray | list,
+        *args: Any,
+        **kwargs: Any
+    ) -> None:
+        """
+        Perform the common validation and reject cost criteria when the
+        normalization ignores the criteria types.
+
+        Raises
+        ------
+        ValueError
+            If `types` contains cost criteria and the normalization is
+            ``vector_normalization``, ``saw_normalization`` or
+            ``sqrt_normalization``, which treat every criterion as a
+            benefit criterion.
+        """
+        super()._validate_input(matrix, weights, types, *args, **kwargs)
+
+        if (types is not None and np.any(np.asarray(types) == -1)
+                and not is_type_aware_normalization(self.normalization)):
+            raise ValueError(
+                f"{self.normalization.__name__} ignores the criteria types, so fMAIRCA would treat "
+                "cost criteria as benefit criteria. Use a normalization that takes the types into "
+                "account, e.g. minmax_normalization."
+            )
 
     def _calculate(
         self,

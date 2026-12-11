@@ -49,14 +49,14 @@ def tfn_criteria_plot(criteria, ax=None):
             axs[row_index].fill_between(x_values, 0, y_values, color='lightgray', alpha=0.7)
             axs[row_index].grid(True, linestyle='--', alpha=0.7)
             axs[row_index].axhline(0, color='black', linewidth=1)
-            axs[row_index].set_ylabel('Membership Value $\mu$(x)')
+            axs[row_index].set_ylabel(r'Membership Value $\mu$(x)')
             axs[row_index].set_title(f'Criteria $C_{{{i+1}}}$ Weight')
         elif num_cols > 1:
             axs[row_index, col_index].plot(x_values, y_values)
             axs[row_index, col_index].fill_between(x_values, 0, y_values, color='lightgray', alpha=0.7)
             axs[row_index, col_index].grid(True, linestyle='--', alpha=0.7)
             axs[row_index, col_index].axhline(0, color='black', linewidth=1)
-            axs[row_index, col_index].set_ylabel('Membership Value $\mu$(x)')
+            axs[row_index, col_index].set_ylabel(r'Membership Value $\mu$(x)')
             axs[row_index, col_index].set_title(f'Criteria $C_{{{i+1}}}$ Weight')
 
     # Adjust layout for better spacing

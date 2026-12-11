@@ -45,6 +45,7 @@ class fSPOTIS(BaseFuzzyMethod):
     """
 
     _crisp_weights_required = True
+    _descending = False
 
     def __init__(
         self,

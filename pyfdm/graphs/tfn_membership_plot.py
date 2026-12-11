@@ -51,12 +51,12 @@ def tfn_membership_plot(a, b, c, x, title=None, ax=None):
     # Mark the specified x value with a circle
     highlighted_membership_value = tfn.membership_function(x)
     ax.scatter(x, highlighted_membership_value, color='orange', zorder=5)
-    ax.axvline(x, linestyle='--', color='orange', label='$\mu$(x)')
-    ax.annotate(f'$\mu$={x}', (x, highlighted_membership_value), textcoords="offset points", xytext=(0,10), ha='center', fontsize=12)
+    ax.axvline(x, linestyle='--', color='orange', label=r'$\mu$(x)')
+    ax.annotate(rf'$\mu$={x}', (x, highlighted_membership_value), textcoords="offset points", xytext=(0,10), ha='center', fontsize=12)
 
     # Add labels and legend
     ax.grid(True, linestyle='--', alpha=0.7)
-    ax.set_ylabel('Membership Value $\mu$(x)')
+    ax.set_ylabel(r'Membership Value $\mu$(x)')
     title = title if title is not None else 'Membership of TFN' 
     ax.set_title(title)
     ax.legend()

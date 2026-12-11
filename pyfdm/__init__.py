@@ -1,6 +1,6 @@
 # Copyright (c) 2022 - 2026 Jakub Więckowski
 
-__version__ = '1.2.2'
+__version__ = '1.2.3'
 
 from . import methods
 from . import correlations

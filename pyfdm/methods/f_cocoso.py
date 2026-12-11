@@ -39,6 +39,11 @@ class fCOCOSO(BaseFuzzyMethod):
     A new hybrid fuzzy PSI-PIPRECIA-CoCoSo MCDM based approach to solving the 
     transportation company selection problem. Technological and Economic 
     Development of Economy, 27(5), 1227-1249.
+
+    Rasoanaivo, R. G., Yazdani, M., Zaraté, P., & Fateh, A. (2024). Combined
+    compromise for ideal solution (CoCoFISo): A multi-criteria
+    decision-making based on the CoCoSo method algorithm. Expert Systems
+    with Applications, 251, 124079.
     """
 
     def __init__(
@@ -247,6 +252,16 @@ class fCOCOSO(BaseFuzzyMethod):
         except Exception as e:
             raise RuntimeError(f"Failed to compute S/P components: {e}") from e
 
+        # fb divides by the smallest S and P, which are zero for an alternative that
+        # has the worst value on every criterion (Rasoanaivo et al., 2024)
+        worst = np.where((S[:, 0] == 0) | (P[:, 0] == 0))[0]
+        if worst.size:
+            raise ValueError(
+                f"Alternatives {[int(i) + 1 for i in worst]} have the worst value on every criterion, "
+                "so their normalized values are all zero and the fb strategy of CoCoSo divides by zero. "
+                "Such an alternative is the worst one and can be removed from the decision matrix."
+            )
+
         self._log_step(
             self.logger,
             'Sum of comparability (S)',
@@ -330,12 +345,8 @@ class fCOCOSO(BaseFuzzyMethod):
         )
 
         try:
-            # Final COCOSO aggregation
-            result = (
-                (nfa * nfb * nfc) ** (1 / 3)
-                +
-                (nfa + nfb + nfc) / 3
-            ) / 2
+            # Final COCOSO aggregation, Eq. (28) of Ulutaş et al. (2021)
+            result = (nfa * nfb * nfc) ** (1 / 3) + (nfa + nfb + nfc) / 3
         except Exception as e:
             raise RuntimeError(f"Failed to compute final assessment score: {e}") from e
 

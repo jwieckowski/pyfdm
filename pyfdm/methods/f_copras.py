@@ -5,7 +5,7 @@ from typing import Any
 
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
-from ..utils import saw_normalization
+from ..utils import saw_normalization, is_type_aware_normalization
 
 
 class fCOPRAS(BaseFuzzyMethod):
@@ -15,13 +15,16 @@ class fCOPRAS(BaseFuzzyMethod):
     The method normalizes the fuzzy decision matrix, applies criterion
     weights, separately aggregates benefit and cost criteria, and computes
     the relative significance of each alternative. The fuzzy significance
-    values are then defuzzified and normalized to obtain the final
-    preference scores. Higher scores indicate better alternatives.
+    values are then defuzzified and divided by the largest one, which gives
+    the utility degree N_i / 100 of Narang et al. (2021). Higher scores
+    indicate better alternatives.
 
     Parameters
     ----------
     normalization : callable
-        Function used to normalize the fuzzy decision matrix.
+        Function used to normalize the fuzzy decision matrix. It must treat
+        every criterion as a benefit criterion, since Eq. (13) handles the
+        cost criteria.
     logger : StepLogger | None, optional
         Optional logger used for recording computation steps.
 
@@ -45,7 +48,9 @@ class fCOPRAS(BaseFuzzyMethod):
         Parameters
         ----------
         normalization : callable, default=saw_normalization
-            Function used to normalize the fuzzy decision matrix.
+            Function used to normalize the fuzzy decision matrix. It must
+            treat every criterion as a benefit criterion (saw, vector or
+            sqrt normalization), since Eq. (13) handles the cost criteria.
         logger : StepLogger | None, optional
             Optional logger used for recording computation steps.
         """
@@ -109,6 +114,40 @@ class fCOPRAS(BaseFuzzyMethod):
             *args,
             **kwargs
         )
+
+    def _validate_input(
+        self,
+        matrix: np.ndarray | list,
+        weights: np.ndarray | list,
+        types: np.ndarray | list,
+        *args: Any,
+        **kwargs: Any
+    ) -> None:
+        """
+        Perform the common validation and reject cost criteria when the
+        normalization already takes the criteria types into account.
+
+        Eq. (9) of Narang et al. (2021) normalizes every criterion in the
+        same way and Eq. (13) handles the cost criteria, so a normalization
+        that reverses cost criteria would reverse them twice.
+
+        Raises
+        ------
+        ValueError
+            If `types` contains cost criteria and the normalization is
+            ``sum_normalization``, ``max_normalization``,
+            ``linear_normalization``, ``minmax_normalization``,
+            ``waspas_normalization`` or ``cocoso_normalization``.
+        """
+        super()._validate_input(matrix, weights, types, *args, **kwargs)
+
+        if (types is not None and np.any(np.asarray(types) == -1)
+                and is_type_aware_normalization(self.normalization)):
+            raise ValueError(
+                f"{self.normalization.__name__} already reverses cost criteria, which fCOPRAS "
+                "handles in the relative significance (Eq. (13)), so they would be reversed twice. "
+                "Use a normalization that ignores the criteria types, e.g. saw_normalization."
+            )
 
     def _calculate(
         self,
@@ -195,10 +234,24 @@ class fCOPRAS(BaseFuzzyMethod):
         )
 
         try:
-            Q = Tp + (np.sum(Tm)) / (Tm * np.sum(np.divide(1,Tm.astype(float))))
-            if np.isnan(np.max(Q.astype(float).ravel())):
-                Q = np.nan_to_num(Q.ravel().astype(float)).reshape(Tp.shape)
+            Tm = np.asarray(Tm, dtype=float)
+            zero = np.flatnonzero(np.any(Tm == 0, axis=1))
+            if zero.size:
+                raise ValueError(
+                    f"Alternatives {zero.tolist()} have a zero sum of the "
+                    "weighted cost criteria, so their relative significance "
+                    "(Eq. (13)) is undefined."
+                )
+            # Eq. (13) in TFN arithmetic: sum(S-) / (S-_i * sum(1 / S-)),
+            # where 1 / (l, m, u) = (1/u, 1/m, 1/l) and a / b for TFNs is
+            # (a_l / b_u, a_m / b_m, a_u / b_l)
+            sum_Tm = np.sum(Tm, axis=0)
+            sum_inv = np.sum(1 / Tm[:, ::-1], axis=0)
+            denominator = Tm * sum_inv
+            Q = np.asarray(Tp, dtype=float) + sum_Tm / denominator[:, ::-1]
 
+        except ValueError:
+            raise
         except Exception as e:
             raise RuntimeError(
                 f"Failed to compute relative significance values: {e}"
@@ -212,8 +265,9 @@ class fCOPRAS(BaseFuzzyMethod):
         )
 
         try:
-            Q = Q[:, 0] + ((Q[:, 2] - Q[:, 0]) - (Q[:, 1] - Q[:, 2])) / 3
-            preferences = Q / np.max(Q) 
+            # Centre of area, Eq. (14): l + ((u - l) + (m - l)) / 3
+            Q = Q[:, 0] + ((Q[:, 2] - Q[:, 0]) + (Q[:, 1] - Q[:, 0])) / 3
+            preferences = Q / np.max(Q)
 
         except Exception as e:
             raise RuntimeError(
@@ -222,9 +276,16 @@ class fCOPRAS(BaseFuzzyMethod):
 
         self._log_step(
             self.logger,
+            "Defuzzified relative significance (Q)",
+            Q,
+            "Centre of area of the fuzzy relative significance."
+        )
+
+        self._log_step(
+            self.logger,
             "Preference scores",
             preferences,
-            "Defuzzified and normalized COPRAS preference values. Higher values indicate better alternatives."
+            "Utility degree Q / max(Q). Higher values indicate better alternatives."
         )
 
         return preferences

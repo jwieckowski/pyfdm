@@ -2,7 +2,7 @@
 
 Python 3 package with Fuzzy Decision Making (PyFDM) methods based on Triangular Fuzzy Numbers (TFN).
 
-**Version 1.2.2** adds 6 new MCDA methods, 6 subjective weighting methods, an expert-data collection and export module, group aggregation, step-by-step intermediate result inspection, and a standalone ranking utility — on top of a refactored, more robust core architecture. See [What's new in 1.2.2](#whats-new-in-120) below.
+**Version 1.2.3** checks every method against the paper it cites and fixes the ranking direction, the handling of cost criteria and the TFN arithmetic of several methods; see the [changelog](CHANGELOG.md). Version 1.2.2 added 6 new MCDA methods, 6 subjective weighting methods, an expert-data collection and export module, group aggregation, step-by-step intermediate result inspection, and a standalone ranking utility — on top of a refactored, more robust core architecture. See [What's new in 1.2.2](#whats-new-in-120) below.
 
 ---
 
@@ -158,34 +158,34 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 
 ### Fuzzy MCDA methods
 
-| Abbreviation | Full name                                                                                                  | Reference      |
-| ------------ | ---------------------------------------------------------------------------------------------------------- | -------------- |
-| fARAS        | fuzzy Additive Ratio ASsessment                                                                            | [[1]](#ref1)   |
-| fAROMAN      | fuzzy Alternative Ranking Order Method Accounting for two-step Normalization                               | [[33]](#ref33) |
-| fCOCOSO      | fuzzy Combined Compromise Solution                                                                         | [[32]](#ref32) |
-| fCODAS       | fuzzy COmbinative Distance-based ASsessment                                                                | [[2]](#ref2)   |
-| fCOPRAS      | fuzzy COmplex PRoportional ASsessment                                                                      | [[3]](#ref3)   |
-| fEDAS        | fuzzy Evaluation based on Distance from Average Solution                                                   | [[4]](#ref4)   |
-| fERVD        | fuzzy Election based on Relative Value Distances                                                           | [[34]](#ref34) |
-| fMABAC       | fuzzy Multi-Attributive Border Approximation area Comparison                                               | [[5]](#ref5)   |
-| fMAIRCA      | fuzzy MultiAttributive Ideal-Real Comparative Analysis                                                     | [[6]](#ref6)   |
-| fMARCOS      | fuzzy Measurement of Alternatives and Ranking according to Compromise Solution                             | [[35]](#ref35) |
-| fMOORA       | fuzzy Multi-Objective Optimization Method by Ratio Analysis                                                | [[7]](#ref7)   |
-| fOCRA        | fuzzy Operational Competitiveness Ratings                                                                  | [[8]](#ref8)   |
-| fPIV         | fuzzy Proximity Indexed Value                                                                              | [[36]](#ref36) |
-| fRAFSI       | fuzzy Ranking of Alternatives through Functional mapping of criterion Sub-Intervals into a Single Interval | [[37]](#ref37) |
-| fRIM         | fuzzy Reference Ideal Method                                                                               | [[38]](#ref38) |
-| fSPOTIS      | fuzzy Stable Preference Ordering Towards Ideal Solution                                                    | [[25]](#ref25) |
-| fTOPSIS      | fuzzy Technique for the Order of Prioritisation by Similarity to Ideal Solution                            | [[9]](#ref9)   |
-| fVIKOR       | fuzzy VIseKriterijumska Optimizacija I Kompromisno Resenje                                                 | [[10]](#ref10) |
-| fWASPAS      | fuzzy Weighted Aggregated Sum Product Assessment                                                           | [[26]](#ref26) |
-| fWPM         | fuzzy Weighted Product Model                                                                               | [[27]](#ref27) |
-| fWSM         | fuzzy Weighted Sum Model                                                                                   | [[27]](#ref27) |
+| Abbreviation | Full name                                                                                                  |                  Reference                   |
+|:-------------|:-----------------------------------------------------------------------------------------------------------|:--------------------------------------------:|
+| fARAS        | fuzzy Additive Ratio ASsessment                                                                            |                 [[1]](#ref1)                 |
+| fAROMAN      | fuzzy Alternative Ranking Order Method Accounting for two-step Normalization                               |        [[33]](#ref33), [[47]](#ref47)        |
+| fCOCOSO      | fuzzy Combined Compromise Solution                                                                         |        [[32]](#ref32), [[49]](#ref49)        |
+| fCODAS       | fuzzy COmbinative Distance-based ASsessment                                                                | [[45]](#ref45), [[46]](#ref46), [[2]](#ref2) |
+| fCOPRAS      | fuzzy COmplex PRoportional ASsessment                                                                      |                 [[3]](#ref3)                 |
+| fEDAS        | fuzzy Evaluation based on Distance from Average Solution                                                   |         [[4]](#ref4), [[16]](#ref16)         |
+| fERVD        | fuzzy Election based on Relative Value Distances                                                           |                [[34]](#ref34)                |
+| fMABAC       | fuzzy Multi-Attributive Border Approximation area Comparison                                               |                 [[5]](#ref5)                 |
+| fMAIRCA      | fuzzy MultiAttributive Ideal-Real Comparative Analysis                                                     |                 [[6]](#ref6)                 |
+| fMARCOS      | fuzzy Measurement of Alternatives and Ranking according to Compromise Solution                             |                [[35]](#ref35)                |
+| fMOORA       | fuzzy Multi-Objective Optimization Method by Ratio Analysis                                                |                 [[7]](#ref7)                 |
+| fOCRA        | fuzzy Operational Competitiveness Ratings                                                                  |                 [[8]](#ref8)                 |
+| fPIV         | fuzzy Proximity Indexed Value                                                                              |                [[36]](#ref36)                |
+| fRAFSI       | fuzzy Ranking of Alternatives through Functional mapping of criterion Sub-Intervals into a Single Interval |                [[37]](#ref37)                |
+| fRIM         | fuzzy Reference Ideal Method                                                                               |                [[38]](#ref38)                |
+| fSPOTIS      | fuzzy Stable Preference Ordering Towards Ideal Solution                                                    |                [[25]](#ref25)                |
+| fTOPSIS      | fuzzy Technique for the Order of Prioritisation by Similarity to Ideal Solution                            |                 [[9]](#ref9)                 |
+| fVIKOR       | fuzzy VIseKriterijumska Optimizacija I Kompromisno Resenje                                                 |        [[10]](#ref10), [[48]](#ref48)        |
+| fWASPAS      | fuzzy Weighted Aggregated Sum Product Assessment                                                           |                [[26]](#ref26)                |
+| fWPM         | fuzzy Weighted Product Model                                                                               |                [[27]](#ref27)                |
+| fWSM         | fuzzy Weighted Sum Model                                                                                   |                [[27]](#ref27)                |
 
 ### Weighting methods — objective
 
-| Name                       | Reference      |
-| -------------------------- | -------------- |
+| Name                       |   Reference    |
+|:---------------------------|:--------------:|
 | Equal weights              | [[11]](#ref11) |
 | Shannon entropy weights    | [[12]](#ref12) |
 | Standard deviation weights | [[13]](#ref13) |
@@ -193,8 +193,8 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 
 ### Weighting methods — subjective
 
-| Abbreviation | Full name                                         | Reference      |
-| ------------ | ------------------------------------------------- | -------------- |
+| Abbreviation | Full name                                         |   Reference    |
+|:-------------|:--------------------------------------------------|:--------------:|
 | fAHP         | fuzzy Analytic Hierarchy Process                  | [[39]](#ref39) |
 | fBWM         | fuzzy Best-Worst Method                           | [[40]](#ref40) |
 | fFUCOM       | fuzzy Full Consistency Method                     | [[41]](#ref41) |
@@ -204,50 +204,50 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 
 ### Normalization methods
 
-| Name                  | Reference                    |
-| --------------------- | ---------------------------- |
-| COCOSO Normalization  | [[32]](#ref32)               |
-| Linear Normalization  | [[15]](#ref15)               |
-| Max Normalization     | [[2]](#ref2)                 |
-| Min-Max Normalization | [[5]](#ref5)                 |
+| Name                  |          Reference           |
+|:----------------------|:----------------------------:|
+| COCOSO Normalization  |        [[32]](#ref32)        |
+| Linear Normalization  |        [[15]](#ref15)        |
+| Max Normalization     | [[2]](#ref2), [[46]](#ref46) |
+| Min-Max Normalization |         [[5]](#ref5)         |
 | SAW Normalization     | [[3]](#ref3), [[24]](#ref24) |
-| Sum Normalization     | [[1]](#ref1)                 |
-| Sqrt Normalization    | [[31]](#ref31)               |
-| Vector Normalization  | [[7]](#ref7)                 |
-| WASPAS Normalization  | [[26]](#ref26)               |
+| Sum Normalization     |         [[1]](#ref1)         |
+| Sqrt Normalization    |        [[31]](#ref31)        |
+| Vector Normalization  |         [[7]](#ref7)         |
+| WASPAS Normalization  |        [[26]](#ref26)        |
 
 ### Defuzzification methods
 
-| Name                                | Reference                     |
-| ----------------------------------- | ----------------------------- |
-| Bisector defuzzification            | [[29]](#ref29)                |
-| Graded mean average defuzzification | [[4]](#ref4)                  |
-| Height defuzzification              | [[29]](#ref29)                |
-| Largest of Maximum defuzzification  | [[29]](#ref29)                |
-| Mean defuzzification                | [[16]](#ref16) [[17]](#ref17) |
-| Mean area defuzzification           | [[15]](#ref15)                |
-| Smallest of Maximum defuzzification | [[29]](#ref29)                |
-| Weighted mean defuzzification       | [[10]](#ref10)                |
+| Name                                |           Reference            |
+|:------------------------------------|:------------------------------:|
+| Bisector defuzzification            |         [[29]](#ref29)         |
+| Graded mean average defuzzification |          [[4]](#ref4)          |
+| Height defuzzification              |         [[29]](#ref29)         |
+| Largest of Maximum defuzzification  |         [[29]](#ref29)         |
+| Mean defuzzification                | [[16]](#ref16), [[17]](#ref17) |
+| Mean area defuzzification           |         [[15]](#ref15)         |
+| Smallest of Maximum defuzzification |         [[29]](#ref29)         |
+| Weighted mean defuzzification       |         [[10]](#ref10)         |
 
 ### Distance measures
 
-| Name                        | Reference      |
-| --------------------------- | -------------- |
-| Canberra distance           | [[30]](#ref30) |
-| Chebyshev distance          | [[30]](#ref30) |
-| Euclidean distance          | [[18]](#ref18) |
-| Hamming distance            | [[19]](#ref19) |
-| Mahdavi distance            | [[18]](#ref18) |
-| L-R distance                | [[19]](#ref19) |
-| Tran Duckstein distance     | [[19]](#ref19) |
-| Vertex distance             | [[15]](#ref15) |
-| Weighted Euclidean distance | [[15]](#ref15) |
-| Weighted Hamming distance   | [[15]](#ref15) |
+| Name                        |           Reference            |
+|:----------------------------|:------------------------------:|
+| Canberra distance           |         [[30]](#ref30)         |
+| Chebyshev distance          |         [[30]](#ref30)         |
+| Euclidean distance          |         [[18]](#ref18)         |
+| Hamming distance            |         [[19]](#ref19)         |
+| Mahdavi distance            |         [[18]](#ref18)         |
+| L-R distance                |         [[19]](#ref19)         |
+| Tran Duckstein distance     |         [[19]](#ref19)         |
+| Vertex distance             |         [[15]](#ref15)         |
+| Weighted Euclidean distance | [[15]](#ref15), [[46]](#ref46) |
+| Weighted Hamming distance   | [[15]](#ref15), [[46]](#ref46) |
 
 ### Correlation coefficients
 
-| Name                                      | Reference      |
-| ----------------------------------------- | -------------- |
+| Name                                      |   Reference    |
+|:------------------------------------------|:--------------:|
 | Pearson correlation coefficient           | [[21]](#ref21) |
 | Spearman correlation coefficient          | [[20]](#ref20) |
 | Weighted Spearman correlation coefficient | [[22]](#ref22) |
@@ -256,7 +256,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 ### Triangular Fuzzy Number [[28]](#ref28)
 
 | Functionality name       |
-| ------------------------ |
+|:-------------------------|
 | Addition                 |
 | Subtractions             |
 | Multiplication           |
@@ -276,7 +276,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 ### Graphs
 
 | Functionality name   |
-| -------------------- |
+|:---------------------|
 | Multiple TFNs plot   |
 | Single TFN plot      |
 | S-norm operator plot |
@@ -287,7 +287,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 ### Helper / utility functions
 
 | Function                | Module        | Description                                                               |
-| ----------------------- | ------------- | ------------------------------------------------------------------------- |
+|:------------------------|:--------------|:--------------------------------------------------------------------------|
 | `rank`                  | `pyfdm.utils` | Legacy ranking helper (delegates to `rank_alternatives`).                 |
 | `rank_alternatives`     | `pyfdm.utils` | Standalone ranking from any score vector, with 5 tie-breaking strategies. |
 | `generate_fuzzy_matrix` | `pyfdm.utils` | Generates a random TFN decision matrix.                                   |
@@ -297,7 +297,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 ### Expert data collection and export
 
 | Component                             | Module                | Description                                                            |
-| ------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
+|:--------------------------------------|:----------------------|:-----------------------------------------------------------------------|
 | `ExpertCollector`                     | `pyfdm.expert`        | Collects per-expert integer ratings and converts them to TFN matrices. |
 | `FuzzyExporter`                       | `pyfdm.expert`        | Exports collected TFN data to CSV, JSON, or Excel.                     |
 | `SCALE_1_5`, `SCALE_1_7`, `SCALE_1_9` | `pyfdm.expert.scales` | Built-in linguistic-to-TFN rating scales.                              |
@@ -305,7 +305,7 @@ Every MCDA method and subjective weighting method now accepts a `logger=` keywor
 ### Group aggregation
 
 | Function    | Module        | Description                                                                                   |
-| ----------- | ------------- | --------------------------------------------------------------------------------------------- |
+|:------------|:--------------|:----------------------------------------------------------------------------------------------|
 | `aggregate` | `pyfdm.group` | Combines multiple expert TFN matrices (`'geometric'`, `'arithmetic'`, `'weighted'`, `'owa'`). |
 
 # Usage examples
@@ -483,90 +483,100 @@ If you use **pyFDM** in your research to perform Fuzzy Multi-Criteria Decision A
 
 # References
 
-<a name="ref1">**[1]**</a> Fu, Y. K., Wu, C. J., & Liao, C. N. (2021). Selection of in-flight duty-free product suppliers using a combination fuzzy AHP, fuzzy ARAS, and MSGP methods. Mathematical Problems in Engineering, 2021.
+<a name="ref1">[1]</a> Fu, Y. K., Wu, C. J., & Liao, C. N. (2021). Selection of in-flight duty-free product suppliers using a combination fuzzy AHP, fuzzy ARAS, and MSGP methods. Mathematical Problems in Engineering, 2021. https://doi.org/10.1155/2021/8545379
 
-<a name="ref2">**[2]**</a> Panchal, D., Chatterjee, P., Shukla, R. K., Choudhury, T., & Tamosaitiene, J. (2017). Integrated Fuzzy AHP-Codas Framework for Maintenance Decision in Urea Fertilizer Industry. Economic Computation & Economic Cybernetics Studies & Research, 51(3).
+<a name="ref2">[2]</a> Panchal, D., Chatterjee, P., Shukla, R. K., Choudhury, T., & Tamosaitiene, J. (2017). Integrated Fuzzy AHP-Codas Framework for Maintenance Decision in Urea Fertilizer Industry. Economic Computation & Economic Cybernetics Studies & Research, 51(3), 179-196.
 
-<a name="ref3">**[3]**</a> Narang, M., Joshi, M. C., & Pal, A. K. (2021). A hybrid fuzzy COPRAS-base-criterion method for multi-criteria decision making. Soft Computing, 25(13), 8391-8399.
+<a name="ref3">[3]</a> Narang, M., Joshi, M. C., & Pal, A. K. (2021). A hybrid fuzzy COPRAS-base-criterion method for multi-criteria decision making. Soft Computing, 25(13), 8391-8399. https://doi.org/10.1007/s00500-021-05762-w
 
-<a name="ref4">**[4]**</a> Zindani, D., Maity, S. R., & Bhowmik, S. (2019). Fuzzy-EDAS (evaluation based on distance from average solution) for material selection problems. In Advances in Computational Methods in Manufacturing (pp. 755-771). Springer, Singapore.
+<a name="ref4">[4]</a> Zindani, D., Maity, S. R., & Bhowmik, S. (2019). Fuzzy-EDAS (evaluation based on distance from average solution) for material selection problems. In Advances in Computational Methods in Manufacturing (pp. 755-771). Springer, Singapore. https://doi.org/10.1007/978-981-32-9072-3_63
 
-<a name="ref5">**[5]**</a> Bozanic, D., Tešić, D., & Milićević, J. (2018). A hybrid fuzzy AHP-MABAC model: Application in the Serbian Army–The selection of the location for deep wading as a technique of crossing the river by tanks. Decision Making: Applications in Management and Engineering, 1(1), 143-164.
+<a name="ref5">[5]</a> Bozanic, D., Tešić, D., & Milićević, J. (2018). A hybrid fuzzy AHP-MABAC model: Application in the Serbian Army–The selection of the location for deep wading as a technique of crossing the river by tanks. Decision Making: Applications in Management and Engineering, 1(1), 143-164. https://doi.org/10.31181/dmame1801143b
 
-<a name="ref6">**[6]**</a> Boral, S., Howard, I., Chaturvedi, S. K., McKee, K., & Naikan, V. N. A. (2020). An integrated approach for fuzzy failure modes and effects analysis using fuzzy AHP and fuzzy MAIRCA. Engineering Failure Analysis, 108, 104195.
+<a name="ref6">[6]</a> Boral, S., Howard, I., Chaturvedi, S. K., McKee, K., & Naikan, V. N. A. (2020). An integrated approach for fuzzy failure modes and effects analysis using fuzzy AHP and fuzzy MAIRCA. Engineering Failure Analysis, 108, 104195. https://doi.org/10.1016/j.engfailanal.2019.104195
 
-<a name="ref7">**[7]**</a> Karande, P., & Chakraborty, S. (2012). A Fuzzy-MOORA approach for ERP system selection. Decision Science Letters, 1(1), 11-21.
+<a name="ref7">[7]</a> Karande, P., & Chakraborty, S. (2012). A Fuzzy-MOORA approach for ERP system selection. Decision Science Letters, 1(1), 11-21. https://doi.org/10.5267/j.dsl.2012.07.001
 
-<a name="ref8">**[8]**</a> ULUTAŞ, A. (2019). Supplier selection by using a fuzzy integrated model for a textile company. Engineering Economics, 30(5), 579-590.
+<a name="ref8">[8]</a> ULUTAŞ, A. (2019). Supplier selection by using a fuzzy integrated model for a textile company. Engineering Economics, 30(5), 579-590. https://doi.org/10.5755/j01.ee.30.5.20546
 
-<a name="ref9">**[9]**</a> Chen, C. T. (2000). Extensions of the TOPSIS for group decision-making under fuzzy environment. Fuzzy sets and systems, 114(1), 1-9.
+<a name="ref9">[9]</a> Chen, C. T. (2000). Extensions of the TOPSIS for group decision-making under fuzzy environment. Fuzzy sets and systems, 114(1), 1-9. https://doi.org/10.1016/S0165-0114(97)00377-1
 
-<a name="ref10">**[10]**</a> Opricovic, S. (2007). A fuzzy compromise solution for multicriteria problems. International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems, 15(03), 363-380.
+<a name="ref10">[10]</a> Opricovic, S. (2007). A fuzzy compromise solution for multicriteria problems. International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems, 15(03), 363-380. https://doi.org/10.1142/S0218488507004728
 
-<a name="ref11">**[11]**</a> Iskander, M. G. (2002). Comparison of fuzzy numbers using possibility programming: comments and new concepts. Computers & Mathematics with Applications, 43(6-7), 833-840.
+<a name="ref11">[11]</a> Iskander, M. G. (2002). Comparison of fuzzy numbers using possibility programming: comments and new concepts. Computers & Mathematics with Applications, 43(6-7), 833-840. https://doi.org/10.1016/S0898-1221(01)00324-8
 
-<a name="ref12">**[12]**</a> Kacprzak, D. (2017). Objective weights based on ordered fuzzy numbers for fuzzy multiple criteria decision-making methods. Entropy, 19(7), 373.
+<a name="ref12">[12]</a> Kacprzak, D. (2017). Objective weights based on ordered fuzzy numbers for fuzzy multiple criteria decision-making methods. Entropy, 19(7), 373. https://doi.org/10.3390/e19070373
 
-<a name="ref13">**[13]**</a> Wang, Y. M., & Luo, Y. (2010). Integration of correlations with standard deviations for determining attribute weights in multiple attribute decision making. Mathematical and Computer Modelling, 51(1-2), 1-12.
+<a name="ref13">[13]</a> Wang, Y. M., & Luo, Y. (2010). Integration of correlations with standard deviations for determining attribute weights in multiple attribute decision making. Mathematical and Computer Modelling, 51(1-2), 1-12. https://doi.org/10.1016/j.mcm.2009.07.016
 
-<a name="ref14">**[14]**</a> Bikmukhamedov, R., Yeryomin, Y., & Seitz, J. (2016, July). Evaluation of MCDA-based handover algorithms for mobile networks. In 2016 Eighth International Conference on Ubiquitous and Future Networks (ICUFN) (pp. 810-815). IEEE.
+<a name="ref14">[14]</a> Bikmukhamedov, R., Yeryomin, Y., & Seitz, J. (2016, July). Evaluation of MCDA-based handover algorithms for mobile networks. In 2016 Eighth International Conference on Ubiquitous and Future Networks (ICUFN) (pp. 810-815). IEEE. https://doi.org/10.1109/ICUFN.2016.7537150
 
-<a name="ref15">**[15]**</a> Roszkowska, E., & Wachowicz, T. (2015). Application of fuzzy TOPSIS to scoring the negotiation offers in ill-structured negotiation problems. European Journal of Operational Research, 242(3), 920-932.
+<a name="ref15">[15]</a> Roszkowska, E., & Wachowicz, T. (2015). Application of fuzzy TOPSIS to scoring the negotiation offers in ill-structured negotiation problems. European Journal of Operational Research, 242(3), 920-932. https://doi.org/10.1016/j.ejor.2014.10.050
 
-<a name="ref16">**[16]**</a> Yılmaz, M., & Atan, T. (2021). Hospital site selection using fuzzy EDAS method: case study application for districts of Istanbul. Journal of Intelligent & Fuzzy Systems, (Preprint), 1-12.
+<a name="ref16">[16]</a> Yılmaz, M., & Atan, T. (2021). Hospital site selection using fuzzy EDAS method: case study application for districts of Istanbul. Journal of Intelligent & Fuzzy Systems, (Preprint), 1-12. https://doi.org/10.3233/JIFS-201757
 
-<a name="ref17">**[17]**</a> Zolfani, S. H., Görçün, Ö. F., & Küçükönder, H. (2021). Evaluating logistics villages in Turkey using hybrid improved fuzzy SWARA (IMF SWARA) and fuzzy MABAC techniques. Technological and Economic Development of Economy, 27(6), 1582-1612.
+<a name="ref17">[17]</a> Zolfani, S. H., Görçün, Ö. F., & Küçükönder, H. (2021). Evaluating logistics villages in Turkey using hybrid improved fuzzy SWARA (IMF SWARA) and fuzzy MABAC techniques. Technological and Economic Development of Economy, 27(6), 1582-1612. https://doi.org/10.3846/tede.2021.16004
 
-<a name="ref18">**[18]**</a> Wang, H., Lu, X., Du, Y., Zhang, C., Sadiq, R., & Deng, Y. (2017). Fault tree analysis based on TOPSIS and triangular fuzzy number. International journal of system assurance engineering and management, 8(4), 2064-2070.
+<a name="ref18">[18]</a> Wang, H., Lu, X., Du, Y., Zhang, C., Sadiq, R., & Deng, Y. (2017). Fault tree analysis based on TOPSIS and triangular fuzzy number. International journal of system assurance engineering and management, 8(4), 2064-2070. https://doi.org/10.1007/s13198-014-0323-5
 
-<a name="ref19">**[19]**</a> Talukdar, P., & Dutta, P. A Comparative Study of TOPSIS Method via Different Distance Measure.
+<a name="ref19">[19]</a> Talukdar, P., & Dutta, P. A Comparative Study of TOPSIS Method via Different Distance Measure. https://doi.org/10.32622/ijrat.75201937
 
-<a name="ref20">**[20]**</a> Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 1904‐1920, 3(3), 271-295.
+<a name="ref20">[20]</a> Spearman, C. (1910). Correlation calculated from faulty data. British Journal of Psychology, 1904‐1920, 3(3), 271-295. https://doi.org/10.1111/j.2044-8295.1910.tb00206.x
 
-<a name="ref21">**[21]**</a> Pearson, K. (1895). VII. Note on regression and inheritance in the case of two parents. proceedings of the royal society of London, 58(347-352), 240-242.
+<a name="ref21">[21]</a> Pearson, K. (1895). VII. Note on regression and inheritance in the case of two parents. proceedings of the royal society of London, 58(347-352), 240-242. https://doi.org/10.1098/rspl.1895.0041
 
-<a name="ref22">**[22]**</a> Dancelli, L., Manisera, M., & Vezzoli, M. (2013). On two classes of Weighted Rank Correlation measures deriving from the Spearman's rho. In Statistical Models for Data Analysis (pp. 107-114). Springer, Heidelberg.
+<a name="ref22">[22]</a> Dancelli, L., Manisera, M., & Vezzoli, M. (2013). On two classes of Weighted Rank Correlation measures deriving from the Spearman's rho. In Statistical Models for Data Analysis (pp. 107-114). Springer, Heidelberg. https://doi.org/10.1007/978-3-319-00032-9_13
 
-<a name="ref23">**[23]**</a> Sałabun, W., & Urbaniak, K. (2020, June). A new coefficient of rankings similarity in decision-making problems. In International Conference on Computational Science (pp. 632-645). Springer, Cham.
+<a name="ref23">[23]</a> Sałabun, W., & Urbaniak, K. (2020, June). A new coefficient of rankings similarity in decision-making problems. In International Conference on Computational Science (pp. 632-645). Springer, Cham. https://doi.org/10.1007/978-3-030-50417-5_47
 
-<a name="ref24">**[24]**</a> Saifullah, S. (2021). Fuzzy-AHP approach using Normalized Decision Matrix on Tourism Trend Ranking based-on Social Media. arXiv preprint arXiv:2102.04222.
+<a name="ref24">[24]</a> Saifullah, S. (2021). Fuzzy-AHP approach using Normalized Decision Matrix on Tourism Trend Ranking based-on Social Media. arXiv preprint arXiv:2102.04222. https://arxiv.org/abs/2102.04222
 
-<a name="ref25">**[25]**</a> Shekhovtsov, A., Paradowski, B., Więckowski, J., Kizielewicz, B., & Sałabun, W. (2022, December). Extension of the SPOTIS method for the rank reversal free decision-making under fuzzy environment. In 2022 IEEE 61st Conference on Decision and Control (CDC) (pp. 5595-5600). IEEE.
+<a name="ref25">[25]</a> Shekhovtsov, A., Paradowski, B., Więckowski, J., Kizielewicz, B., & Sałabun, W. (2022, December). Extension of the SPOTIS method for the rank reversal free decision-making under fuzzy environment. In 2022 IEEE 61st Conference on Decision and Control (CDC) (pp. 5595-5600). IEEE. https://doi.org/10.1109/CDC51059.2022.9992833
 
-<a name="ref26">**[26]**</a> Turskis, Z., Zavadskas, E. K., Antuchevičienė, J., & Kosareva, N. (2015). A hybrid model based on fuzzy AHP and fuzzy WASPAS for construction site selection.
+<a name="ref26">[26]</a> Turskis, Z., Zavadskas, E. K., Antuchevičienė, J., & Kosareva, N. (2015). A hybrid model based on fuzzy AHP and fuzzy WASPAS for construction site selection. International Journal of Computers Communications & Control, 10(6), 873-888. https://doi.org/10.15837/ijccc.2015.6.2078
 
-<a name="ref27">**[27]**</a> Triantaphyllou, E., & Lin, C. T. (1996). Development and evaluation of five fuzzy multiattribute decision-making methods. international Journal of Approximate reasoning, 14(4), 281-310.
+<a name="ref27">[27]</a> Triantaphyllou, E., & Lin, C. T. (1996). Development and evaluation of five fuzzy multiattribute decision-making methods. international Journal of Approximate reasoning, 14(4), 281-310. https://doi.org/10.1016/0888-613X(95)00119-2
 
-<a name="ref28">**[28]**</a> Sudha, T., & Jayalalitha, G. (2020, July). Fuzzy triangular numbers in-Sierpinski triangle and right angle triangle. In Journal of Physics: Conference Series (Vol. 1597, No. 1, p. 012022). IOP Publishing.
+<a name="ref28">[28]</a> Sudha, T., & Jayalalitha, G. (2020, July). Fuzzy triangular numbers in-Sierpinski triangle and right angle triangle. In Journal of Physics: Conference Series (Vol. 1597, No. 1, p. 012022). IOP Publishing. https://doi.org/10.1088/1742-6596/1597/1/012022
 
-<a name="ref29">**[29]**</a> Berkachy, R., & Donzé, L. (2016). Linguistic questionnaire evaluation: an application of the signed distance defuzzification method on different fuzzy numbers. The impact on the skewness of the output distributions. International Journal of Fuzzy Systems and Advanced Applications, 3, 12-19.
+<a name="ref29">[29]</a> Berkachy, R., & Donzé, L. (2016). Linguistic questionnaire evaluation: an application of the signed distance defuzzification method on different fuzzy numbers. The impact on the skewness of the output distributions. International Journal of Fuzzy Systems and Advanced Applications, 3, 12-19.
 
-<a name="ref30">**[30]**</a> Rodrigues, É. O. (2018). Combining Minkowski and Chebyshev: New distance proposal and survey of distance metrics using k-nearest neighbours classifier. Pattern Recognition Letters, 110, 66-71.
+<a name="ref30">[30]</a> Rodrigues, É. O. (2018). Combining Minkowski and Chebyshev: New distance proposal and survey of distance metrics using k-nearest neighbours classifier. Pattern Recognition Letters, 110, 66-71. https://doi.org/10.1016/j.patrec.2018.03.021
 
-<a name="ref31">**[31]**</a> Kizielewicz, B., & Bączkiewicz, A. (2021). Comparison of Fuzzy TOPSIS, Fuzzy VIKOR, Fuzzy WASPAS and Fuzzy MMOORA methods in the housing selection problem. Procedia Computer Science, 192, 4578-4591.
+<a name="ref31">[31]</a> Kizielewicz, B., & Bączkiewicz, A. (2021). Comparison of Fuzzy TOPSIS, Fuzzy VIKOR, Fuzzy WASPAS and Fuzzy MMOORA methods in the housing selection problem. Procedia Computer Science, 192, 4578-4591. https://doi.org/10.1016/j.procs.2021.09.236
 
-<a name="ref32">**[32]**</a> Ulutaş, A., Popovic, G., Radanov, P., Stanujkic, D., & Karabasevic, D. (2021). A new hybrid fuzzy PSI-PIPRECIA-CoCoSo MCDM based approach to solving the transportation company selection problem. Technological and Economic Development of Economy, 27(5), 1227-1249.
+<a name="ref32">[32]</a> Ulutaş, A., Popovic, G., Radanov, P., Stanujkic, D., & Karabasevic, D. (2021). A new hybrid fuzzy PSI-PIPRECIA-CoCoSo MCDM based approach to solving the transportation company selection problem. Technological and Economic Development of Economy, 27(5), 1227-1249. https://doi.org/10.3846/tede.2021.15058
 
-<a name="ref33">**[33]**</a> Čubranić-Dobrodolac, M., Jovčić, S., Bošković, S., & Babić, D. (2023). A decision-making model for professional drivers selection: A hybridized fuzzy-AROMAN-Fuller approach. Mathematics, 11(13), 2831.
+<a name="ref33">[33]</a> Čubranić-Dobrodolac, M., Jovčić, S., Bošković, S., & Babić, D. (2023). A decision-making model for professional drivers selection: A hybridized fuzzy-AROMAN-Fuller approach. Mathematics, 11(13), 2831. https://doi.org/10.3390/math11132831
 
-<a name="ref34">**[34]**</a> Shojaeimehr, S., & Rahmani, D. (2022). Risk management of photovoltaic power plants using a novel fuzzy multi-criteria decision-making method based on prospect theory: A sustainable development approach. Energy Conversion and Management: X, 16, 100293.
+<a name="ref34">[34]</a> Shojaeimehr, S., & Rahmani, D. (2022). Risk management of photovoltaic power plants using a novel fuzzy multi-criteria decision-making method based on prospect theory: A sustainable development approach. Energy Conversion and Management: X, 16, 100293. https://doi.org/10.1016/j.ecmx.2022.100293
 
-<a name="ref35">**[35]**</a> Stanković, M., Stević, Ž., Das, D. K., Subotić, M., & Pamučar, D. (2020). A new fuzzy MARCOS method for road traffic risk analysis. Mathematics, 8(3), 457.
+<a name="ref35">[35]</a> Stanković, M., Stević, Ž., Das, D. K., Subotić, M., & Pamučar, D. (2020). A new fuzzy MARCOS method for road traffic risk analysis. Mathematics, 8(3), 457. https://doi.org/10.3390/math8030457
 
-<a name="ref36">**[36]**</a> Seraj, M., Yahya, S. M., Badruddin, I. A., Anqi, A. E., Asjad, M., & Khan, Z. A. (2019). Multi-response optimization of nanofluid-based IC engine cooling system using fuzzy method. Processes, 8(1), 30.
+<a name="ref36">[36]</a> Seraj, M., Yahya, S. M., Badruddin, I. A., Anqi, A. E., Asjad, M., & Khan, Z. A. (2019). Multi-response optimization of nanofluid-based IC engine cooling system using fuzzy method. Processes, 8(1), 30. https://doi.org/10.3390/pr8010030
 
-<a name="ref37">**[37]**</a> Božanić, D., Milić, A., Tešić, D., Salabun, W., & Pamučar, D. (2021). D numbers–FUCOM–fuzzy RAFSI model for selecting the group of construction machines for enabling mobility. Facta Universitatis, Series: Mechanical Engineering, 19(3), 447-471.
+<a name="ref37">[37]</a> Božanić, D., Milić, A., Tešić, D., Salabun, W., & Pamučar, D. (2021). D numbers–FUCOM–fuzzy RAFSI model for selecting the group of construction machines for enabling mobility. Facta Universitatis, Series: Mechanical Engineering, 19(3), 447-471. https://doi.org/10.22190/FUME210318047B
 
-<a name="ref38">**[38]**</a> Cables, E., Lamata, M. T., & Verdegay, J. L. (2017). FRIM—fuzzy reference ideal method in multicriteria decision making. In Soft computing applications for group decision-making and consensus modeling (pp. 305-317). Cham: Springer International Publishing.
+<a name="ref38">[38]</a> Cables, E., Lamata, M. T., & Verdegay, J. L. (2017). FRIM—fuzzy reference ideal method in multicriteria decision making. In Soft computing applications for group decision-making and consensus modeling (pp. 305-317). Cham: Springer International Publishing. https://doi.org/10.1007/978-3-319-60207-3_19
 
-<a name="ref39">**[39]**</a> Sun, C. C. (2010). A performance evaluation model by integrating fuzzy AHP and fuzzy TOPSIS methods. Expert systems with applications, 37(12), 7745-7754.
+<a name="ref39">[39]</a> Sun, C. C. (2010). A performance evaluation model by integrating fuzzy AHP and fuzzy TOPSIS methods. Expert systems with applications, 37(12), 7745-7754. https://doi.org/10.1016/j.eswa.2010.04.066
 
-<a name="ref40">**[40]**</a> Guo, S., & Zhao, H. (2017). Fuzzy best-worst multi-criteria decision-making method and its applications. Knowledge-Based Systems, 121, 23-31.
+<a name="ref40">[40]</a> Guo, S., & Zhao, H. (2017). Fuzzy best-worst multi-criteria decision-making method and its applications. Knowledge-Based Systems, 121, 23-31. https://doi.org/10.1016/j.knosys.2017.01.010
 
-<a name="ref41">**[41]**</a> Pamucar, D., & Ecer, F. (2020). Prioritizing the weights of the evaluation criteria under fuzziness: the fuzzy full consistency method - FUCOM-F. Facta Universitatis, Series: Mechanical Engineering, 18(3), 419-437.
+<a name="ref41">[41]</a> Pamucar, D., & Ecer, F. (2020). Prioritizing the weights of the evaluation criteria under fuzziness: the fuzzy full consistency method - FUCOM-F. Facta Universitatis, Series: Mechanical Engineering, 18(3), 419-437. https://doi.org/10.22190/FUME200602034P
 
-<a name="ref42">**[42]**</a> Božanić, D., Pamučar, D., Milić, A., Marinković, D., & Komazec, N. (2022). Modification of the logarithm methodology of additive weights (LMAW) by a triangular fuzzy number and its application in multi-criteria decision making. Axioms, 11(3), 89.
+<a name="ref42">[42]</a> Božanić, D., Pamučar, D., Milić, A., Marinković, D., & Komazec, N. (2022). Modification of the logarithm methodology of additive weights (LMAW) by a triangular fuzzy number and its application in multi-criteria decision making. Axioms, 11(3), 89. https://doi.org/10.3390/axioms11030089
 
-<a name="ref43">**[43]**</a> Więckowski, J., Kizielewicz, B., & Sałabun, W. (2025). Fuzzy RANCOM: a novel approach for modeling uncertainty in decision-making processes. Information sciences, 694, 121716.
+<a name="ref43">[43]</a> Więckowski, J., Kizielewicz, B., & Sałabun, W. (2025). Fuzzy RANCOM: a novel approach for modeling uncertainty in decision-making processes. Information sciences, 694, 121716. https://doi.org/10.1016/j.ins.2024.121716
 
-<a name="ref44">**[44]**</a> Mehdiabadi, A., Sadeghi, A., Karbassi Yazdi, A., & Tan, Y. (2025). Sustainability Service Chain Capabilities in the Oil and Gas Industry: A Fuzzy Hybrid Approach SWARA-MABAC. Spectrum of Operational Research, 2(1), 114-134.
+<a name="ref44">[44]</a> Mehdiabadi, A., Sadeghi, A., Karbassi Yazdi, A., & Tan, Y. (2025). Sustainability Service Chain Capabilities in the Oil and Gas Industry: A Fuzzy Hybrid Approach SWARA-MABAC. Spectrum of Operational Research, 2(1), 114-134. https://doi.org/10.31181/sor21202512
+
+<a name="ref45">[45]</a> Keshavarz Ghorabaee, M., Amiri, M., Zavadskas, E. K., Hooshmand, R., & Antuchevičienė, J. (2017). Fuzzy extension of the CODAS method for multi-criteria market segment evaluation. Journal of Business Economics and Management, 18(1), 1-19. https://doi.org/10.3846/16111699.2016.1278559
+
+<a name="ref46">[46]</a> Kundakci, N., & Arman, K. (2023). A novel combined fuzzy MCDM approach based on IMF-SWARA and F-CODAS for consulting firm selection. Ege Academic Review, 23(4), 639-652. https://doi.org/10.21121/eab.1214630
+
+<a name="ref47">[47]</a> Gottwald, D., Chocholáč, J., Kayacı Çodur, M., Čubranić-Dobrodolac, M., & Yazir, K. (2024). Z-Numbers-Based MCDM Approach for Personnel Selection at Institutions of Higher Education for Transportation. Mathematics, 12(4), 523. https://doi.org/10.3390/math12040523
+
+<a name="ref48">[48]</a> Opricovic, S. (2011). Fuzzy VIKOR with an application to water resources planning. Expert Systems with Applications, 38(10), 12983-12990. https://doi.org/10.1016/j.eswa.2011.04.097
+
+<a name="ref49">[49]</a> Rasoanaivo, R. G., Yazdani, M., Zaraté, P., & Fateh, A. (2024). Combined compromise for ideal solution (CoCoFISo): A multi-criteria decision-making based on the CoCoSo method algorithm. Expert Systems with Applications, 251, 124079. https://doi.org/10.1016/j.eswa.2024.124079

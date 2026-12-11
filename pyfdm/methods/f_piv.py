@@ -5,7 +5,7 @@ from typing import Any
 
 from ._base import BaseFuzzyMethod
 from ..step_logger import StepLogger
-from ..utils import vector_normalization, graded_mean_average_defuzzification
+from ..utils import sqrt_normalization, graded_mean_average_defuzzification
 
 class fPIV(BaseFuzzyMethod):
     """
@@ -23,9 +23,13 @@ class fPIV(BaseFuzzyMethod):
 
     Parameters
     ----------
-    normalization : callable, default=vector_normalization
+    normalization : callable, default=sqrt_normalization
         Function used to normalize the TFN decision matrix. Called as
-        ``normalization(matrix, types)``.
+        ``normalization(matrix, types)``. The default reduces to the vector
+        normalization of Eq. (9) (Seraj et al., 2019) for crisp data given
+        as ``(x, x, x)``. ``vector_normalization`` divides by a norm
+        ``sqrt(3)`` times larger, which scales the scores but keeps the
+        ranking.
     defuzzify : callable, default=graded_mean_average_defuzzification
         Function used to defuzzify the final aggregate TFN performance
         score into a crisp value.
@@ -44,7 +48,7 @@ class fPIV(BaseFuzzyMethod):
 
     def __init__(
         self, 
-        normalization: callable = vector_normalization, 
+        normalization: callable = sqrt_normalization, 
         defuzzify: callable = graded_mean_average_defuzzification,
         logger: StepLogger | None = None
     ):
@@ -53,8 +57,9 @@ class fPIV(BaseFuzzyMethod):
 
         Parameters
         ----------
-        normalization : callable, default=vector_normalization
-            Function used to normalize the TFN decision matrix.
+        normalization : callable, default=sqrt_normalization
+            Function used to normalize the TFN decision matrix. See the
+            class docstring for the relation to Eq. (9).
         defuzzify : callable, default=graded_mean_average_defuzzification
             Function used to defuzzify Triangular Fuzzy Numbers.
         logger : StepLogger | None, optional

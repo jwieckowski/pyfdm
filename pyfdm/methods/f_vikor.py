@@ -46,6 +46,10 @@ class fVIKOR(BaseFuzzyMethod):
     Opricovic, S. (2007). A fuzzy compromise solution for multicriteria
     problems. International Journal of Uncertainty, Fuzziness and 
     Knowledge-Based Systems, 15(03), 363-380.
+
+    Opricovic, S. (2011). Fuzzy VIKOR with an application to water
+    resources planning. Expert Systems with Applications, 38(10),
+    12983-12990.
     """
 
     _descending = False 

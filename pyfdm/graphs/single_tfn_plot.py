@@ -50,7 +50,7 @@ def single_tfn_plot(a, b, c, title=None, ax=None):
     ax.axvline(tfn.b, linestyle='--', color='green', label='b')
     ax.axvline(tfn.c, linestyle='--', color='blue', label='c')
 
-    ax.set_ylabel('Membership Value $\mu$(x)')
+    ax.set_ylabel(r'Membership Value $\mu$(x)')
     title = title if title is not None else 'Triangular Fuzzy Number' 
     ax.set_title(title)
     ax.legend(loc='upper right')
